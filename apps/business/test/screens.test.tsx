@@ -396,6 +396,13 @@ describe("«Сегодня»: строка очереди", () => {
 });
 
 describe("Договор у прилавка: всё на экране «Принять»", () => {
+  it("открывает форму по активному договору из реестра, даже если сегодня платежа нет", async () => {
+    await useBox([]);
+    params = { id: "c1" };
+    renderScreen(<AcceptRoute />, today({ overdue: [], dueToday: [] }));
+    expect(await screen.findByRole("button", { name: A.submit(formatRub(500_000n)) })).toBeTruthy();
+  });
+
   it("сразу: товар с датой покупки, «Осталось», форма, ниже график — без вкладок", async () => {
     await useBox([]);
     params = { id: "c1" };

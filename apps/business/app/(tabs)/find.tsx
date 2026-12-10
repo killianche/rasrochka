@@ -30,6 +30,8 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { useCan, useMe } from "@/gate";
+import { MerchantRegister } from "@/merchant-register";
+import { accountPreviewEnabled } from "@/preview-settings";
 import { contractsQuery, loadSaved } from "@/queries";
 import { useSeedFromDevice } from "@/saved";
 
@@ -38,6 +40,10 @@ const F = t.business.find;
 const SHOWN = 30;
 
 export default function FindScreen() {
+  return accountPreviewEnabled ? <MerchantRegister /> : <CounterScreen />;
+}
+
+function CounterScreen() {
   const me = useMe();
   const options = contractsQuery(me);
   useSeedFromDevice(options.queryKey, () => loadSaved(me).then((s) => s.contracts));

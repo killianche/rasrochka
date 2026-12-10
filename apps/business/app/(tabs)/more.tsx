@@ -30,10 +30,10 @@ import { useState } from "react";
 import { View } from "react-native";
 import { DemoOfflineSwitch } from "@/demo-offline";
 import { clearCache } from "@/device";
-import { accountPreviewEnabled } from "@/preview-settings";
 import { useCan, useMe } from "@/gate";
 import { NotificationPrefs } from "@/notification-prefs";
 import { useOutbox } from "@/outbox";
+import { accountPreviewEnabled } from "@/preview-settings";
 import { forgetPush } from "@/push";
 import { app, prefs } from "@/session";
 
@@ -111,8 +111,8 @@ export default function MoreScreen() {
           <SegmentedControl<ThemeMode>
             label={M.theme}
             items={[
-              { value: "nebo", label: t.states.theme.nebo },
-              { value: "tetrad", label: t.states.theme.tetrad },
+              { value: "nebo", label: accountPreviewEnabled ? "Светлая" : t.states.theme.nebo },
+              { value: "tetrad", label: accountPreviewEnabled ? "Тёмная" : t.states.theme.tetrad },
             ]}
             value={mode}
             onChange={(v) => {

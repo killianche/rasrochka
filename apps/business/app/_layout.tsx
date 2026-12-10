@@ -8,16 +8,16 @@ import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
 import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
 import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
 import { BUSINESS_SCREENS, modalScreens } from "@rasrochka/rules";
-import { THEMES } from "@rasrochka/tokens";
-import { type ThemeMode, ThemeProvider, useTheme } from "@rasrochka/ui-native";
+import { linearColors, THEMES } from "@rasrochka/tokens";
+import { type ThemeMode, ThemePalette, ThemeProvider, useTheme } from "@rasrochka/ui-native";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
+import { Appearance } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { syncClock } from "@/device";
-import { PreviewEntry } from "@/preview-entry";
 import { accountPreviewEnabled } from "@/preview-settings";
 import { PushOpen } from "@/push";
 import { createQueryClient } from "@/queries";
@@ -40,7 +40,14 @@ export default function RootLayout() {
   useEffect(() => {
     void Promise.all([
       accountPreviewEnabled ? Promise.resolve() : app.hydrate(),
-      prefs.get("theme").then((v) => setMode(THEME_MODES.find((m) => m === v) ?? "nebo")),
+      prefs
+        .get("theme")
+        .then((v) =>
+          setMode(
+            THEME_MODES.find((m) => m === v) ??
+              (accountPreviewEnabled && Appearance.getColorScheme() === "dark" ? "tetrad" : "nebo"),
+          ),
+        ),
       prefs.get("largeText").then((v) => setLargeText(v === "1")),
       syncClock(),
     ]).finally(() => setReady(true));
@@ -50,20 +57,28 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider initialMode={mode} initialLargeText={largeText}>
         <QueryClientProvider client={queryClient}>
-          <PreviewEntry>
-            <ThemedStack />
-          </PreviewEntry>
+          <AppStack />
         </QueryClientProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
 }
 
+function AppStack() {
+  const { mode } = useTheme();
+  if (!accountPreviewEnabled) return <ThemedStack />;
+  return (
+    <ThemePalette colors={mode === "tetrad" ? linearColors.dark : linearColors.light}>
+      <ThemedStack />
+    </ThemePalette>
+  );
+}
+
 function ThemedStack() {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
   return (
     <>
-      <StatusBar style="dark" />
+      <StatusBar style={accountPreviewEnabled && mode === "tetrad" ? "light" : "dark"} />
       {/* Касание push «Новая заявка» — экран заявки (D-131). */}
       <PushOpen />
       <Stack

@@ -27,11 +27,18 @@ import { cashQuery } from "@/queries";
 const K = t.cash;
 
 export default function CashScreen() {
+  return <CashContent />;
+}
+
+export function CashContent({ onBack }: { onBack?: () => void }) {
   const me = useMe();
   const query = useQuery({ ...cashQuery(me), refetchInterval: useLivePollMs() });
   return (
     <Screen testID="biz-cash">
-      <ScreenHeader title={t.business.cash.title} />
+      <ScreenHeader
+        title={t.business.cash.title}
+        {...(onBack ? ({ variant: "detail", onBack } as const) : {})}
+      />
       <View style={{ gap: space.lg }}>
         <OutboxSummary />
         <QueryView query={query}>

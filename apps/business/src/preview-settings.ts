@@ -12,12 +12,10 @@ export const accountPreviewEnabled = isAccountPreview(
 
 export type PreviewProfile = "phone" | "store" | "buyer" | "buyer-two-stores";
 
-export function accountPreviewUrl(profile: PreviewProfile): string {
-  if (profile === "phone") return new URL("/login", cabinet).toString();
-  const store = profile === "store";
-  const url = store
-    ? new URL("/demo/owner-electronics", cabinet)
-    : new URL(`https://buyer.${sandbox}/demo/${profile}`);
-  url.searchParams.set("to", store ? "/today" : "/installments");
-  return url.toString();
+export function previewDestination(profile: PreviewProfile) {
+  if (profile === "store") return { kind: "merchant" } as const;
+  if (profile === "phone") return { kind: "phone" } as const;
+  const url = new URL(`https://buyer.${sandbox}/demo/${profile}`);
+  url.searchParams.set("to", "/installments");
+  return { kind: "browser", url: url.toString() } as const;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accountPreviewUrl, isAccountPreview } from "../src/preview-settings";
+import { isAccountPreview, previewDestination } from "../src/preview-settings";
 
 const sandbox = "https://cabinet.rasrochka-linear.98-159-103-13.sslip.io";
 
@@ -11,20 +11,17 @@ describe("TestFlight account preview", () => {
     expect(isAccountPreview("1", `${sandbox}.example.com`)).toBe(false);
   });
 
-  it("opens the store at the current Linear workspace", () => {
-    expect(accountPreviewUrl("store")).toBe(
-      sandbox + "/demo/owner-electronics?to=%2Ftoday",
-    );
-  });
-
-  it("keeps phone sign-in in the same merchant cabinet", () => {
-    expect(accountPreviewUrl("phone")).toBe(sandbox + "/login");
+  it("opens the store and phone sign-in inside the native application", () => {
+    expect(previewDestination("store")).toEqual({ kind: "merchant" });
+    expect(previewDestination("phone")).toEqual({ kind: "phone" });
   });
 
   it("opens each buyer fixture exclusively at the sandbox buyer origin", () => {
-    expect(accountPreviewUrl("buyer")).toBe(
-      "https://buyer.rasrochka-linear.98-159-103-13.sslip.io/demo/buyer?to=%2Finstallments",
-    );
-    expect(accountPreviewUrl("buyer-two-stores")).toContain("/demo/buyer-two-stores?");
+    for (const profile of ["buyer", "buyer-two-stores"] as const) {
+      expect(previewDestination(profile)).toEqual({
+        kind: "browser",
+        url: `https://buyer.rasrochka-linear.98-159-103-13.sslip.io/demo/${profile}?to=%2Finstallments`,
+      });
+    }
   });
 });

@@ -15,6 +15,7 @@
 // Движение (§2.7): блоки поднимаются ступенькой, строки — своей ступенькой
 // motion.rowStep; у «Ждём сегодня» пульсирует точка; принятая строка тает,
 // остальные плавно встают на её место. При уменьшении движения — сразу итог.
+
 import { QueryView } from "@rasrochka/app-shell";
 import { formatRub, rubAccessibilityLabel } from "@rasrochka/core";
 import type { DeviceRow, DeviceToday } from "@rasrochka/offline";
@@ -60,8 +61,10 @@ import Animated, { Easing, FadeOut, LinearTransition } from "react-native-reanim
 import { clock } from "@/device";
 import { useCan, useMe } from "@/gate";
 import { useLivePollMs } from "@/live";
+import { MerchantOverview } from "@/merchant-overview";
 import { useOutbox } from "@/outbox";
 import { OutboxSummary } from "@/outbox-summary";
+import { accountPreviewEnabled } from "@/preview-settings";
 import { loadSaved, todayQuery } from "@/queries";
 import { useSeedFromDevice } from "@/saved";
 
@@ -70,6 +73,10 @@ type TodayBlock = BlockIdOf<typeof BUSINESS_SCREENS.today>;
 const shortName = (c: DeviceRow["client"]) => `${c.firstName} ${c.lastName.slice(0, 1)}.`;
 
 export default function TodayScreen() {
+  return accountPreviewEnabled ? <MerchantOverview /> : <CounterScreen />;
+}
+
+function CounterScreen() {
   const me = useMe();
   const options = todayQuery(me);
   useSeedFromDevice(options.queryKey, () => loadSaved(me).then((s) => s.today));

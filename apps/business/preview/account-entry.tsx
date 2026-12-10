@@ -1,21 +1,24 @@
-import { linearColors, space } from "@rasrochka/tokens";
+import { demoLogin, unwrap } from "@rasrochka/api-client";
+import { deviceStorage } from "@rasrochka/app-shell";
+import { space } from "@rasrochka/tokens";
 import {
   AppText,
   Button,
   Card,
   Icon,
   icons,
+  LinkButton,
   ListRow,
   Screen,
-  ThemePalette,
   useTheme,
 } from "@rasrochka/ui-native";
-import { useMutation } from "@tanstack/react-query";
-import { StatusBar } from "expo-status-bar";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Redirect } from "expo-router";
 import { openBrowserAsync, WebBrowserPresentationStyle } from "expo-web-browser";
-import { type ReactNode } from "react";
-import { useColorScheme, View } from "react-native";
-import { accountPreviewEnabled, type PreviewProfile, accountPreviewUrl } from "@/preview-settings";
+import { type ReactNode, useState } from "react";
+import { View } from "react-native";
+import { accountPreviewEnabled, type PreviewProfile, previewDestination } from "@/preview-settings";
+import { app, useSignedIn } from "@/session";
 
 const profiles = [
   { id: "store", title: "Магазин", description: "Кабинет «Электроника Назрань»" },
@@ -28,26 +31,47 @@ const profiles = [
 ] as const;
 
 export function PreviewEntry({ children }: { children: ReactNode }) {
-  const dark = useColorScheme() === "dark";
   if (!accountPreviewEnabled) return children;
-  return (
-    <ThemePalette colors={dark ? linearColors.dark : linearColors.light}>
-      <StatusBar style={dark ? "light" : "dark"} />
-      <AccountPicker />
-    </ThemePalette>
-  );
+  return <AccountPicker phoneLogin={children} />;
 }
 
-function AccountPicker() {
+function AccountPicker({ phoneLogin }: { phoneLogin: ReactNode }) {
   const { colors } = useTheme();
+  const signedIn = useSignedIn();
+  const client = useQueryClient();
+  const [phone, setPhone] = useState(false);
   const choose = useMutation({
-    mutationFn: (profile: PreviewProfile) =>
-      openBrowserAsync(accountPreviewUrl(profile), {
-        presentationStyle: WebBrowserPresentationStyle.FULL_SCREEN,
-        dismissButtonStyle: "close",
-      }),
+    mutationFn: async (profile: PreviewProfile) => {
+      const destination = previewDestination(profile);
+      if (destination.kind === "browser") {
+        await openBrowserAsync(destination.url, {
+          presentationStyle: WebBrowserPresentationStyle.FULL_SCREEN,
+          dismissButtonStyle: "close",
+        });
+        return;
+      }
+      await deviceStorage.remove("rasrochka.business.me");
+      client.removeQueries({ queryKey: ["business"] });
+      if (destination.kind === "phone") {
+        setPhone(true);
+        return;
+      }
+      const session = await unwrap(
+        demoLogin({ body: { who: "owner-electronics" }, throwOnError: false }),
+      );
+      if (!session.orgId || session.next !== "home") throw new Error("Нет доступа к магазину");
+      app.setOrg(session.orgId);
+      app.store.signIn(session);
+    },
   });
-
+  if (signedIn) return <Redirect href="/" />;
+  if (phone)
+    return (
+      <View style={{ flex: 1 }}>
+        {phoneLogin}
+        <LinkButton title="К выбору аккаунта" onPress={() => setPhone(false)} />
+      </View>
+    );
   return (
     <Screen testID="preview-account-choice">
       <View style={{ gap: space.lg, marginTop: space.xxl }}>

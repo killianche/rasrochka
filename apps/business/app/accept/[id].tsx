@@ -24,7 +24,7 @@
 // сетью; пока его нет (или без сети) — над формой два числа «Очередной платёж /
 // Осталось» из кэша, и приём работает, как раньше. Если на этом телефоне по
 // договору уже принято — числа видны всегда: остаток в них — за вычетом.
-import { useOnline } from "@rasrochka/app-shell";
+import { QueryView, useOnline } from "@rasrochka/app-shell";
 import { formatRub, parseRubInput, rubInputText } from "@rasrochka/core";
 import { contractOnPhone, type DeviceContract, type DeviceRow } from "@rasrochka/offline";
 import {
@@ -40,7 +40,6 @@ import {
   AppText,
   Button,
   Card,
-  EmptyState,
   Icon,
   Input,
   icons,
@@ -57,7 +56,7 @@ import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { ClientHead, ContractGoods, ContractHero, ContractHistory } from "@/contract-card";
 import { clock } from "@/device";
-import { BusinessGate, useMe } from "@/gate";
+import { BusinessGate, useCan, useMe } from "@/gate";
 import { useOutbox } from "@/outbox";
 import { type Contract, contractQuery, contractsQuery, todayQuery } from "@/queries";
 
@@ -112,6 +111,7 @@ export default function AcceptRoute() {
 function AcceptScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const me = useMe();
+  const allowed = useCan("payments.accept");
   const router = useRouter();
   // Договор — из того, что уже есть: «Сегодня» или список для поиска (и без сети).
   const today = useQuery({ ...todayQuery(me), enabled: false });
@@ -126,8 +126,17 @@ function AcceptScreen() {
   const card = useQuery(contractQuery(me, id));
   // Пришёл свежий договор — суммы формы из него, чтобы не расходились с героем
   // (второй кассир мог уже принять очередной платёж); иначе — из кэша.
-  const fresh = cached && card.data?.status === "active" ? card.data : null;
-  const target = fresh && cached ? { ...cached, ...dueOf(fresh) } : cached;
+  const fresh = card.data?.status === "active" ? card.data : null;
+  const target = fresh
+    ? {
+        contractId: fresh.id,
+        number: fresh.number,
+        clientName: `${fresh.client.lastName} ${fresh.client.firstName}`,
+        ...dueOf(fresh),
+      }
+    : card.data
+      ? null
+      : cached;
   const cachedAt = fresh ? card.dataUpdatedAt : row ? today.dataUpdatedAt : contracts.dataUpdatedAt;
   const [done, setDone] = useState<Done | null>(null);
   return (
@@ -150,7 +159,9 @@ function AcceptScreen() {
           doneTitle={A.done}
           onDone={() => router.back()}
         />
-      ) : target ? (
+      ) : !allowed ? (
+        <AppText>Для этой роли приём платежей недоступен.</AppText>
+      ) : target && target.remainingKop > 0 ? (
         <View style={{ gap: space.lg, marginTop: space.sm }}>
           <ClientHead name={target.clientName} c={card.data} />
           {card.data ? <ContractGoods c={card.data} bought /> : null}
@@ -159,11 +170,9 @@ function AcceptScreen() {
           {card.data ? <ContractHistory c={card.data} /> : null}
         </View>
       ) : (
-        <EmptyState
-          icon={icons.Search}
-          title={t.business.find.nothing}
-          message={t.business.find.nothingText}
-        />
+        <QueryView query={card}>
+          {() => <AppText>По этому договору приём платежей завершён.</AppText>}
+        </QueryView>
       )}
     </Screen>
   );
