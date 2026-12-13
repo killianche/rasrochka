@@ -161,100 +161,101 @@ function FilterBody({
   const total = facets.data?.total ?? null;
   const bins = facets.data?.priceBins ?? [];
   return (
-    <View style={{ gap: space.md, marginTop: space.md }}>
-      <ScrollView style={{ maxHeight: height * 0.6 }} contentContainerStyle={{ gap: space.xl }}>
+    <ScrollView
+      style={{ maxHeight: height * 0.6, marginTop: space.md }}
+      contentContainerStyle={{ gap: space.xl }}
+      keyboardShouldPersistTaps="handled"
+    >
+      <View style={{ gap: space.sm }}>
+        <AppText variant="bodyStrong">{F.price}</AppText>
+        {price && bins.length > 0 ? (
+          <PriceBars
+            bins={bins}
+            inRange={(i) => binInRange(i, bins.length, price, priceFrom, priceTo)}
+            accessibilityLabel={F.priceBarsLabel(rub(price.minKop), rub(price.maxKop))}
+          />
+        ) : null}
+        <View style={{ flexDirection: "row", gap: space.sm }}>
+          <Input
+            label={F.from}
+            value={from}
+            onChangeText={setFrom}
+            numeric
+            keyboardType="number-pad"
+            placeholder={price ? rubInputText(BigInt(price.minKop)) : ""}
+            style={{ flex: 1 }}
+            {...(badFrom ? { error: F.priceInvalid } : {})}
+          />
+          <Input
+            label={F.to}
+            value={to}
+            onChangeText={setTo}
+            numeric
+            keyboardType="number-pad"
+            placeholder={price ? rubInputText(BigInt(price.maxKop)) : ""}
+            style={{ flex: 1 }}
+            {...(badTo ? { error: F.priceInvalid } : badOrder ? { error: F.priceOrder } : {})}
+          />
+        </View>
+      </View>
+
+      {(facets.data?.filters ?? []).map((f) => (
+        <AttrFilter
+          key={f.name}
+          facet={f}
+          picked={attrs[f.name] ?? []}
+          onToggle={(v) => setAttrs((a) => toggleAttr(a, f.name, v))}
+        />
+      ))}
+
+      {!fixedStore && stores.length > 0 ? (
         <View style={{ gap: space.sm }}>
-          <AppText variant="bodyStrong">{F.price}</AppText>
-          {price && bins.length > 0 ? (
-            <PriceBars
-              bins={bins}
-              inRange={(i) => binInRange(i, bins.length, price, priceFrom, priceTo)}
-              accessibilityLabel={F.priceBarsLabel(rub(price.minKop), rub(price.maxKop))}
+          <ChoiceList
+            label={F.stores}
+            allowNone
+            items={shownStores.map((s) => ({
+              value: s.id,
+              label: `${s.name} · ${s.count}`,
+            }))}
+            value={store ?? null}
+            onChange={(next) => setStore(next ?? undefined)}
+          />
+          {stores.length > STORES_SHOWN ? (
+            <LinkButton
+              title={allStores ? t.buyer.catalog.product.collapse : F.more}
+              tone="brand"
+              expanded={allStores}
+              onPress={() => setAllStores((v) => !v)}
             />
           ) : null}
-          <View style={{ flexDirection: "row", gap: space.sm }}>
-            <Input
-              label={F.from}
-              value={from}
-              onChangeText={setFrom}
-              numeric
-              keyboardType="number-pad"
-              placeholder={price ? rubInputText(BigInt(price.minKop)) : ""}
-              style={{ flex: 1 }}
-              {...(badFrom ? { error: F.priceInvalid } : {})}
-            />
-            <Input
-              label={F.to}
-              value={to}
-              onChangeText={setTo}
-              numeric
-              keyboardType="number-pad"
-              placeholder={price ? rubInputText(BigInt(price.maxKop)) : ""}
-              style={{ flex: 1 }}
-              {...(badTo ? { error: F.priceInvalid } : badOrder ? { error: F.priceOrder } : {})}
-            />
-          </View>
         </View>
+      ) : null}
 
-        {(facets.data?.filters ?? []).map((f) => (
-          <AttrFilter
-            key={f.name}
-            facet={f}
-            picked={attrs[f.name] ?? []}
-            onToggle={(v) => setAttrs((a) => toggleAttr(a, f.name, v))}
-          />
-        ))}
+      {cities.length > 0 ? (
+        <ChoiceList
+          label={F.city}
+          allowNone
+          items={cities.map((c) => ({ value: String(c.id), label: `${c.name} · ${c.count}` }))}
+          value={city === undefined ? null : String(city)}
+          onChange={(next) => setCity(next ? Number(next) : undefined)}
+        />
+      ) : null}
 
-        {!fixedStore && stores.length > 0 ? (
-          <View style={{ gap: space.sm }}>
-            <ChoiceList
-              label={F.stores}
-              allowNone
-              items={shownStores.map((s) => ({
-                value: s.id,
-                label: `${s.name} · ${s.count}`,
-              }))}
-              value={store ?? null}
-              onChange={(next) => setStore(next ?? undefined)}
-            />
-            {stores.length > STORES_SHOWN ? (
-              <LinkButton
-                title={allStores ? t.buyer.catalog.product.collapse : F.more}
-                tone="brand"
-                expanded={allStores}
-                onPress={() => setAllStores((v) => !v)}
-              />
-            ) : null}
-          </View>
-        ) : null}
-
-        {cities.length > 0 ? (
-          <ChoiceList
-            label={F.city}
-            allowNone
-            items={cities.map((c) => ({ value: String(c.id), label: `${c.name} · ${c.count}` }))}
-            value={city === undefined ? null : String(city)}
-            onChange={(next) => setCity(next ? Number(next) : undefined)}
-          />
-        ) : null}
-
-        <View>
-          <ToggleRow
-            label={F.zeroDownLong}
-            value={zeroDown}
-            accessibilityLabel={`${F.zeroDownLong}. ${F.zeroDownHint}`}
-            onChange={setZeroDown}
-          />
-          <ToggleRow
-            label={F.noGuarantor}
-            value={noGuarantor}
-            accessibilityLabel={`${F.noGuarantor}. ${F.noGuarantorHint}`}
-            onChange={setNoGuarantor}
-          />
-          <ToggleRow label={F.inStock} value={inStock} onChange={setInStock} />
-        </View>
-      </ScrollView>
-
+      <View>
+        <ToggleRow
+          label={F.zeroDownLong}
+          value={zeroDown}
+          accessibilityLabel={`${F.zeroDownLong}. ${F.zeroDownHint}`}
+          onChange={setZeroDown}
+        />
+        <ToggleRow
+          label={F.noGuarantor}
+          value={noGuarantor}
+          accessibilityLabel={`${F.noGuarantor}. ${F.noGuarantorHint}`}
+          onChange={setNoGuarantor}
+        />
+        <ToggleRow label={F.inStock} value={inStock} onChange={setInStock} />
+      </View>
       <View style={{ flexDirection: "row", gap: space.sm }}>
         <Button
           title={F.reset}
@@ -278,7 +279,7 @@ function FilterBody({
           onPress={() => onApply(draft)}
         />
       </View>
-    </View>
+    </ScrollView>
   );
 }
 

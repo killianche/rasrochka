@@ -2,7 +2,7 @@
 // сверху крупно «от X ₽/мес», цена и «можно без взноса», название; сроки
 // магазина чипами и «Точный платёж магазин назовёт…» — конкретного срока и
 // «Оформить» нет; магазин одной строкой; характеристики, описание, «Похожие».
-// Нижнего меню нет: внизу WhatsApp, «Позвонить» и «Подать заявку» (экран
+// Рядом с условиями и магазином — связь и «Подать заявку» (экран
 // /apply/[id]). Рассрочку на золото и т. п. не предлагаем (docs/07 §3) — там
 // только звонок и WhatsApp.
 
@@ -34,7 +34,6 @@ import type { ImageSource } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Linking, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { type CatalogProduct, catalogProductQuery, catalogQuery } from "@/api/queries";
 import { useFavorites } from "@/catalog/favorites";
 import { ItemCard } from "@/catalog/grid";
@@ -46,8 +45,6 @@ import { storeTerms, zeroDownAllowed } from "@/requests";
 const C = t.buyer.catalog;
 const P = C.product;
 const Q = t.requests.product;
-/** Высота закреплённой панели снизу — столько же отступа у содержимого. */
-const BAR = size.button + space.lg * 2;
 /** Описание длиннее — точно больше пяти строк на телефоне: сворачиваем. */
 const DESCRIPTION_CHARS = 280;
 /** Ширина плитки в «Похожих». */
@@ -57,15 +54,11 @@ export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const query = useQuery(catalogProductQuery(id));
-  const insets = useSafeAreaInsets();
   return (
-    <View style={{ flex: 1 }}>
-      <Screen testID="product" contentStyle={{ paddingBottom: insets.bottom + BAR + space.xl }}>
-        <ScreenHeader variant="detail" backLabel={P.back} onBack={() => router.back()} />
-        <QueryView query={query}>{(p) => <Product p={p} />}</QueryView>
-      </Screen>
-      {query.data ? <BottomBar p={query.data} /> : null}
-    </View>
+    <Screen testID="product">
+      <ScreenHeader variant="detail" backLabel={P.back} onBack={() => router.back()} />
+      <QueryView query={query}>{(p) => <Product p={p} />}</QueryView>
+    </Screen>
   );
 }
 
@@ -158,6 +151,8 @@ function Product({ p }: { p: CatalogProduct }) {
           onPress={() => router.push(clientHref("store", { id: p.store.id }))}
         />
       </Card>
+
+      <ProductActions p={p} />
 
       {p.shareUrl ? (
         <ShareButton
@@ -262,14 +257,9 @@ function Similar({ p }: { p: CatalogProduct }) {
   );
 }
 
-/**
- * Закреплено снизу (нижнего меню нет): WhatsApp и «Позвонить» кругами,
- * «Подать заявку» — главная кнопка. Без рассрочки — только связь с магазином.
- */
-function BottomBar({ p }: { p: CatalogProduct }) {
-  const { colors } = useTheme();
+/** Связь и заявка рядом с магазином в карточке товара. */
+function ProductActions({ p }: { p: CatalogProduct }) {
   const router = useRouter();
-  const insets = useSafeAreaInsets();
   const phone = p.store.phone;
   const whatsapp = p.store.whatsapp;
   const apply = p.installmentsAllowed;
@@ -277,52 +267,30 @@ function BottomBar({ p }: { p: CatalogProduct }) {
   return (
     <View
       testID="product-bar"
-      style={{
-        position: "absolute",
-        left: 0,
-        right: 0,
-        bottom: 0,
-        paddingTop: space.md,
-        paddingBottom: insets.bottom + space.md,
-        paddingHorizontal: space.lg,
-        backgroundColor: colors.sheet,
-        borderTopWidth: size.hairline,
-        borderTopColor: colors.hairline,
-      }}
+      style={{ flexDirection: "row", alignItems: "center", gap: space.sm }}
     >
-      <View
-        style={{
-          width: "100%",
-          maxWidth: size.phoneColumn - space.lg * 2,
-          alignSelf: "center",
-          flexDirection: "row",
-          alignItems: "center",
-          gap: space.sm,
-        }}
-      >
-        <ContactButtons
-          order="whatsapp-first"
-          phone={apply ? phone : null}
-          whatsapp={whatsapp}
-          callLabel={P.callLabel(p.store.name)}
-          whatsappLabel={P.whatsappLabel(p.store.name)}
+      <ContactButtons
+        order="whatsapp-first"
+        phone={apply ? phone : null}
+        whatsapp={whatsapp}
+        callLabel={P.callLabel(p.store.name)}
+        whatsappLabel={P.whatsappLabel(p.store.name)}
+      />
+      {apply ? (
+        <Button
+          title={Q.apply}
+          style={{ flex: 1 }}
+          onPress={() => router.push(clientHref("apply", { id: p.id }))}
         />
-        {apply ? (
-          <Button
-            title={Q.apply}
-            style={{ flex: 1 }}
-            onPress={() => router.push(clientHref("apply", { id: p.id }))}
-          />
-        ) : phone ? (
-          <Button
-            title={P.call}
-            icon={icons.Phone}
-            style={{ flex: 1 }}
-            accessibilityHint={P.callLabel(p.store.name)}
-            onPress={() => void Linking.openURL(`tel:${phone}`)}
-          />
-        ) : null}
-      </View>
+      ) : phone ? (
+        <Button
+          title={P.call}
+          icon={icons.Phone}
+          style={{ flex: 1 }}
+          accessibilityHint={P.callLabel(p.store.name)}
+          onPress={() => void Linking.openURL(`tel:${phone}`)}
+        />
+      ) : null}
     </View>
   );
 }

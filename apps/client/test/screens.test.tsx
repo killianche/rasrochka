@@ -277,7 +277,14 @@ describe("«Рассрочки»", () => {
     expect(router.push).toHaveBeenCalledWith("/contract/c1");
   });
 
-  it("карточка рассрочки: товар, магазин, ближайший платёж со сроком, лента «Оплачено 1 из 6»", async () => {
+  it("карточка рассрочки: товар, магазин, ближайший платёж со сроком, лента «Оплачено 1 из 6»", async ({
+    onTestFinished,
+  }) => {
+    // Срок в примере — 5 декабря. Проверяем карточку за три дня до платежа.
+    vi.setSystemTime(new Date("2026-12-02T12:00:00+03:00"));
+    onTestFinished(() => {
+      vi.useRealTimers();
+    });
     const { default: Home } = await import("../app/(tabs)/installments");
     sdk.listMyContracts.mockReturnValue(
       ok({
@@ -289,7 +296,7 @@ describe("«Рассрочки»", () => {
     const card = await screen.findByRole("button", { name: /^Samsung Galaxy A55, Электроника/ });
     const label = card.getAttribute("aria-label") ?? "";
     expect(label).toContain(t.buyer.card.paidCount(1, 6));
-    expect(label).toMatch(/Через \d+ д/);
+    expect(label).toContain("Через 3 дня");
     expect(screen.getByTestId("installment-next")).toBeTruthy();
     expect(r.container.textContent?.replace(/\s/g, " ")).toContain("осталось 35 368 ₽");
     // Лента «отрезок = платёж» (CHARTS.md): 1 внесён, 5 впереди.
@@ -540,7 +547,7 @@ describe("договор", () => {
     expect(r.container.textContent).toContain(
       t.buyer.reversedBecause(t.payments.reverse.reasons.wrong_amount),
     );
-    expect(r.container.textContent).not.toContain(t.payments.status.reversed);
+    expect(r.container.textContent).not.toMatch(/сторно/i);
   });
 
   it("история (E1.9): старый «Магазин перенёс платежи», «уменьшил долг на …»", async () => {

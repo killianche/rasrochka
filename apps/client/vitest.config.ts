@@ -19,6 +19,8 @@ export default defineConfig({
     "process.env.EXPO_OS": JSON.stringify("web"),
   },
   resolve: {
+    // Приложение и app-shell должны использовать один мок навигации в тестах.
+    dedupe: ["expo-router"],
     alias: [
       { find: /^@\/(.*)$/, replacement: `${SRC}/$1` },
       { find: /^react-native$/, replacement: "react-native-web" },

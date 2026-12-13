@@ -167,7 +167,7 @@ describe("карточка товара", () => {
     fireEvent.click(screen.getByRole("button", { name: `${product.store.name}, ${P.allGoods}` }));
     expect(router.push).toHaveBeenCalledWith(`/store/${STORE}`);
 
-    const bar = screen.getByTestId("product-bar");
+    const bar = within(screen.getByTestId("product")).getByTestId("product-bar");
     fireEvent.click(within(bar).getByRole("button", { name: P.callLabel(product.store.name) }));
     expect(open).toHaveBeenCalledWith("tel:+79000001001");
     fireEvent.click(within(bar).getByRole("button", { name: P.whatsappLabel(product.store.name) }));
@@ -196,7 +196,7 @@ describe("карточка товара", () => {
     expect(screen.getByText(P.onOrder)).toBeTruthy();
     expect(screen.queryByText(Q.product.terms)).toBeNull();
     expect(screen.queryByText(Q.product.zeroDown)).toBeNull();
-    const bar = screen.getByTestId("product-bar");
+    const bar = within(screen.getByTestId("product")).getByTestId("product-bar");
     expect(within(bar).queryByRole("button", { name: Q.product.apply })).toBeNull();
     expect(within(bar).getByRole("button", { name: P.call })).toBeTruthy();
   });
