@@ -151,6 +151,35 @@ vi.mock("@rasrochka/api-client", async (importOriginal) => ({
   switchOrg: vi.fn(async () => ({
     data: { accessToken: "fixture", org: { id: "o2", role: "cashier" } },
   })),
+  listOrgProductRequests: vi.fn(async () => ({
+    data: {
+      items: [{ id: "r1", buyerName: "Муса", title: "Стол", priceKop: 1000000, status: "new" }],
+      unhandled: 1,
+      nextCursor: null,
+    },
+  })),
+  listTariffs: vi.fn(async () => ({
+    data: { items: [{ id: "t1", name: "Стандарт", isActive: true, appliesTo: "all" }] },
+  })),
+  quoteTariff: vi.fn(async () => ({
+    data: {
+      warnings: [],
+      options: [
+        {
+          termMonths: 3,
+          ok: true,
+          quote: {
+            totalKop: 4000000,
+            downKop: 1000000,
+            remainingKop: 3000000,
+            regularKop: 1000000,
+            lastKop: 1000000,
+            termMonths: 3,
+          },
+        },
+      ],
+    },
+  })),
   getToday: vi.fn(() => new Promise(() => {})),
   listContracts: vi.fn(async () => ({
     data: {
@@ -205,7 +234,9 @@ import FindScreen from "../app/(tabs)/find";
 import TodayScreen from "../app/(tabs)/index";
 import MoreScreen from "../app/(tabs)/more";
 import AcceptRoute from "../app/accept/[id]";
+import Calculator from "../app/calculator";
 import ContractRoute from "../app/contract/[id]";
+import Requests from "../app/requests";
 import { storeTabs } from "../src/workspace-tabs";
 
 const A = t.payments.accept;
@@ -442,6 +473,59 @@ describe("Кабинет после обычного входа", () => {
     expect(router.push).toHaveBeenCalledWith("/cash-day");
   });
 
+  it("открывает заявку из очереди", async () => {
+    renderScreen(<Requests />, today());
+    fireEvent.click(await screen.findByText("Муса"));
+    expect(router.push).toHaveBeenCalledWith("/request/r1");
+  });
+  it("рассчитывает с первым взносом и сбрасывает устаревший итог", async () => {
+    renderScreen(<Calculator />, today());
+    const price = screen.getByLabelText("Цена товара, ₽");
+    const down = screen.getByLabelText("Первый взнос, ₽");
+    fireEvent.change(price, { target: { value: "40000" } });
+    fireEvent.change(down, { target: { value: "10000" } });
+    fireEvent.click(await screen.findByText("Рассчитать"));
+    const api = await import("@rasrochka/api-client");
+    await screen.findByText("Предварительный расчёт");
+    expect(api.quoteTariff).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: { priceKop: 4000000, downKop: 1000000 },
+        path: { id: "t1" },
+      }),
+    );
+    fireEvent.change(down, { target: { value: "42000" } });
+    expect(screen.queryByText("Предварительный расчёт")).toBeNull();
+    fireEvent.click(screen.getByText("Рассчитать"));
+    expect(api.quoteTariff).toHaveBeenCalledTimes(1);
+  });
+  it("закрывает прямую ссылку оформления для кассира", () => {
+    params = { mode: "new" };
+    me.org.role = "cashier";
+    renderScreen(<Calculator />, today());
+    expect(screen.getByTestId("redirect").textContent).toBe("/");
+  });
+  it("открывает сервисы из обзора", async () => {
+    await useBox([]);
+    renderScreen(<TodayScreen />, today());
+    await screen.findByText("Обзор");
+    for (const [name, href] of [
+      ["Калькулятор", "/calculator"],
+      ["Новая рассрочка", "/calculator?mode=new"],
+      ["Заявки", "/requests"],
+    ] as const) {
+      fireEvent.click(screen.getByRole("button", { name }));
+      expect(router.push).toHaveBeenLastCalledWith(href);
+    }
+  });
+
+  it("не предлагает кассиру создать договор", async () => {
+    me.org.role = "cashier";
+    await useBox([]);
+    renderScreen(<TodayScreen />, today());
+    await screen.findByText("Калькулятор");
+    expect(screen.queryByText("Новая рассрочка")).toBeNull();
+  });
+
   it("скрывает кассу, если у сотрудника нет права", async () => {
     denied.add("cash.view");
     await useBox([]);
@@ -540,6 +624,26 @@ describe("Договор у прилавка: всё на экране «При�
     expect(router.push).not.toHaveBeenCalled();
   });
 
+  it("календарь показывает взнос и остаток частичного платежа", async () => {
+    const { ContractCalendar } = await import("../src/contract-calendar");
+    renderScreen(
+      <ContractCalendar
+        items={[
+          { key: "down", date: "2 ноября", amountKop: 1000000n, status: "down" },
+          { key: "3", date: "5 января", amountKop: 1000000n, paidKop: 400000n, status: "partial" },
+        ]}
+      />,
+      today(),
+    );
+    expect(screen.getByText("Первый взнос")).toBeTruthy();
+    expect(screen.getByText(formatRub(600000n), { normalizer: (text) => text })).toBeTruthy();
+    expect(
+      screen.getByText(t.native.schedule.paidOf(formatRub(400000n), formatRub(1000000n)), {
+        normalizer: (text) => text,
+      }),
+    ).toBeTruthy();
+  });
+
   it("карточка: товар, график с опозданиями, платежи; паспорта и документов нет", async () => {
     await useBox([]);
     params = { id: "c1" };
@@ -550,7 +654,7 @@ describe("Договор у прилавка: всё на экране «При�
     // Дни просрочки строки — от срока до сегодня, как overdueDays в «Сегодня».
     const days = daysBetween("2026-10-05", businessToday());
     expect(screen.getByText(t.native.schedule.overdueDays(days))).toBeTruthy();
-    // Долг — красной карточкой над героем, «Принять» внутри (макет «А1», 12.11.2026).
+    // В сводке просрочка со сроком и кнопкой приёма.
     const box = screen.getByTestId("contract-overdue");
     expect(box.textContent).toContain(t.contracts.card.overdueTitle(days));
     expect(box.textContent).toContain(
@@ -559,7 +663,13 @@ describe("Договор у прилавка: всё на экране «При�
     expect(box.textContent).toContain(formatRub(500_000n));
     expect(within(box).getByRole("button", { name: t.payments.accept.open })).toBeTruthy();
     expect(screen.getAllByRole("button", { name: t.payments.accept.open })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("tab", { name: "Товар" }));
+    expect(screen.getByTestId("biz-contract-goods")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "История" }));
     expect(screen.getByTestId("status-reversed")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Клиент · Зарема/ }));
+    expect(screen.getByRole("tab", { name: "Клиент" }).getAttribute("aria-selected")).toBe("true");
+    fireEvent.click(screen.getByRole("tab", { name: "Финансы" }));
     expect(screen.queryByText(/••/)).toBeNull();
     expect(screen.queryByText(t.contracts.card.documents)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: t.payments.accept.open }));
@@ -580,7 +690,7 @@ describe("Договор у прилавка: всё на экране «При�
   });
 
   it("шапка покупателя: WhatsApp рядом со звонком — только если номер указан (D-101)", async () => {
-    const label = t.today.whatsappLabel("Евлоева Зарема");
+    const label = t.today.whatsappLabel("Зарема Евлоева");
     await useBox([]);
     params = { id: "c1" };
     const view = renderScreen(<ContractRoute />, today());

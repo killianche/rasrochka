@@ -39,9 +39,11 @@ import {
   useTheme,
 } from "@rasrochka/ui-native";
 import { contractHero, paymentView } from "@rasrochka/views";
-import { View } from "react-native";
+import { useState } from "react";
+import { Pressable, View } from "react-native";
 import { useCan } from "@/gate";
 import type { Contract } from "@/queries";
+import { ContractCalendar, DueFlag } from "./contract-calendar";
 
 const K = t.contracts.card;
 const P = t.payments;
@@ -62,10 +64,12 @@ export function ClientHead({
   name,
   c,
   sub,
+  onClient,
 }: {
   name: string;
   c?: Contract | undefined;
   sub?: string;
+  onClient?: () => void;
 }) {
   const mark = c?.client.mark;
   const letter = mark?.letter as ClientLetter | undefined;
@@ -77,22 +81,39 @@ export function ClientHead({
       testID="biz-client-head"
       style={{ flexDirection: "row", alignItems: "center", gap: space.md }}
     >
-      <Initials
-        name={name}
-        {...(letter ? { letter } : {})}
-        {...(mark?.stop ? { stop: true } : {})}
-      />
-      <View style={{ flex: 1, gap: space.xxs / 2 }}>
-        <AppText variant="heading" role="heading">
-          {name}
-        </AppText>
-        {word ? (
-          <AppText variant="small" tone="mute">
-            {word}
+      <Pressable
+        style={{ flex: 1, flexDirection: "row", alignItems: "center", gap: space.sm }}
+        disabled={!onClient}
+        {...(onClient
+          ? {
+              onPress: onClient,
+              accessibilityRole: "button",
+              accessibilityLabel: `Клиент · ${name}`,
+            }
+          : {})}
+      >
+        <Initials
+          name={name}
+          {...(letter ? { letter } : {})}
+          {...(mark?.stop ? { stop: true } : {})}
+        />
+        <View style={{ flex: 1, gap: space.xxs / 2 }}>
+          <AppText variant={onClient ? "bodyStrong" : "heading"} role="heading">
+            {name}
           </AppText>
-        ) : null}
-        {c && c.status !== "active" ? <StatusPill kind="contract" status={c.status} /> : null}
-      </View>
+          {onClient && phone ? (
+            <AppText variant="small" tone="mute">
+              {formatPhoneE164(phone)}
+            </AppText>
+          ) : null}
+          {word ? (
+            <AppText variant="small" tone="mute">
+              {word}
+            </AppText>
+          ) : null}
+          {c && c.status !== "active" ? <StatusPill kind="contract" status={c.status} /> : null}
+        </View>
+      </Pressable>
       <ContactButtons
         phone={phone}
         whatsapp={whatsapp}
@@ -111,28 +132,174 @@ function downPaid(c: Contract) {
 /** Тело договора без шапки клиента; `onAccept` — что делает «Принять». */
 export function ContractBody({ c, onAccept }: { c: Contract; onAccept: () => void }) {
   const canAccept = useCan("payments.accept");
+  const { colors } = useTheme();
+  const sections = ["Финансы", "Товар", "История", "Клиент"] as const;
+  const [section, setSection] = useState<(typeof sections)[number]>("Финансы");
+  const fullName = [c.client.lastName, c.client.firstName, c.client.middleName]
+    .filter(Boolean)
+    .join(" ");
   return (
-    <View style={{ gap: space.lg }}>
-      <ContractHero c={c} {...(canAccept ? { onAccept } : {})} />
-      {canAccept && c.status === "active" && c.remainingKop > 0 && c.overdueKop === 0 ? (
-        <Button title={P.accept.open} icon={icons.Wallet} onPress={onAccept} />
-      ) : null}
-      {c.items.length > 0 ? (
-        <View style={{ gap: space.md }}>
-          <SectionTitle title={K.goods} count={c.items.length} />
+    <View style={{ gap: space.md }}>
+      <ClientHead
+        name={`${c.client.firstName} ${c.client.lastName}`}
+        c={c}
+        onClient={() => setSection("Клиент")}
+      />
+      <View
+        accessibilityRole="tablist"
+        style={{
+          flexDirection: "row",
+          flexWrap: "wrap",
+          justifyContent: "space-between",
+          borderBottomWidth: 1,
+          borderColor: colors.hairline,
+        }}
+      >
+        {sections.map((label) => (
+          <Pressable
+            key={label}
+            accessibilityRole="tab"
+            aria-selected={section === label}
+            onPress={() => setSection(label)}
+            style={{
+              minHeight: size.touch,
+              justifyContent: "center",
+              borderBottomWidth: 2,
+              borderBottomColor: section === label ? colors.ink : "transparent",
+            }}
+          >
+            <AppText variant="smallStrong" tone={section === label ? "ink" : "mute"}>
+              {label}
+            </AppText>
+          </Pressable>
+        ))}
+      </View>
+      {section === "Финансы" ? (
+        <>
+          {c.status === "active" ? (
+            <FinanceSummary c={c} {...(canAccept ? { onAccept } : {})} />
+          ) : null}
+          {c.status !== "active" ? (
+            <Card>
+              <AppText>
+                {K.heroRemaining} · {formatRub(BigInt(c.remainingKop))}
+              </AppText>
+            </Card>
+          ) : null}
+          <ContractHistory c={c} section="schedule" />
+        </>
+      ) : section === "Товар" ? (
+        c.items.length ? (
           <ContractGoods c={c} />
-        </View>
-      ) : null}
-      <ContractHistory c={c} />
+        ) : (
+          <AppText tone="mute">Товар не указан</AppText>
+        )
+      ) : section === "История" ? (
+        <ContractHistory c={c} section="history" />
+      ) : (
+        <Card variant="list">
+          <ListRow
+            title={fullName}
+            subtitle={c.client.phone ? formatPhoneE164(c.client.phone) : "Телефон не указан"}
+          />
+          <ListRow separator title="Договор" trailing={c.number} />
+        </Card>
+      )}
     </View>
   );
 }
 
-/**
- * Долг — красной карточкой над героем (макет «А1», выбор владельца 12.11.2026):
- * «Просрочено 20 дней», «с 23 октября», сумма справа; с `onAccept` — кнопка внутри.
- * Герой «Осталось»: «из …» справа, лента месяцев, следующий платёж. У закрытого — ничего.
- */
+/** Линейная сводка из утверждённого варианта summary-balance-action. */
+function FinanceSummary({ c, onAccept }: { c: Contract; onAccept?: () => void }) {
+  const { colors } = useTheme();
+  const hero = contractHero(
+    { status: c.status, schedule: c.schedule, overdueKop: c.overdueKop, down: downPaid(c) },
+    { today: businessToday(), audience: "store" },
+  );
+  const late = c.schedule.filter((r) => r.status === "overdue").length;
+  const progress = hero.dueKop > 0 ? Math.min(100, (100 * hero.paidKop) / hero.dueKop) : 0;
+  const action =
+    onAccept && c.remainingKop > 0 ? <Button title={P.accept.open} onPress={onAccept} /> : null;
+  const line = { borderTopWidth: 1, borderColor: colors.hairline, paddingTop: space.md };
+  return (
+    <Card
+      style={{
+        borderWidth: 1,
+        borderColor: colors.hairline,
+        borderRadius: 16,
+        padding: space.md,
+        shadowOpacity: 0,
+        gap: space.md,
+      }}
+    >
+      <View style={{ gap: space.xs }}>
+        <AppText variant="bodyStrong">Остаток по договору</AppText>
+        <AppText variant="stat" numeric>
+          {formatRub(BigInt(c.remainingKop))}
+        </AppText>
+        <View style={{ backgroundColor: colors.hairline, height: 4, borderRadius: 2 }}>
+          <View
+            style={{
+              width: `${progress}%`,
+              height: 4,
+              borderRadius: 2,
+              backgroundColor: colors.good,
+            }}
+          />
+        </View>
+        <AppText variant="small" tone="mute">
+          {hero.paidLine}
+        </AppText>
+      </View>
+      {hero.overdue ? (
+        <View testID="contract-overdue" style={{ ...line, gap: space.xs }}>
+          <AppText variant="bodyStrong">Просроченные платежи · {late}</AppText>
+          <View
+            style={{
+              flexDirection: "row",
+              flexWrap: "wrap",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: space.xs,
+            }}
+          >
+            <AppText variant="stat" numeric tone="dangerInk">
+              {hero.overdue.amount}
+            </AppText>
+            {action}
+          </View>
+          <AppText variant="small" tone="mute">
+            {hero.overdue.title} · {hero.overdue.since}
+          </AppText>
+        </View>
+      ) : null}
+      {hero.next ? (
+        <View
+          style={{
+            ...line,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: space.xs,
+            flexWrap: "wrap",
+          }}
+        >
+          <DueFlag />
+          <View style={{ flexGrow: 1 }}>
+            <AppText variant="small" tone="mute">
+              Следующий платёж
+            </AppText>
+            <AppText variant="bodyStrong">{hero.next.when}</AppText>
+          </View>
+          <AppText variant="bodyStrong" numeric>
+            {hero.next.amount}
+          </AppText>
+        </View>
+      ) : null}
+      {!hero.overdue ? action : null}
+    </Card>
+  );
+}
+
 export function ContractHero({ c, onAccept }: { c: Contract; onAccept?: () => void }) {
   const { colors } = useTheme();
   if (c.status !== "active") return null;
@@ -256,7 +423,7 @@ export function ContractGoods({ c, bought = false }: { c: Contract; bought?: boo
 }
 
 /** График строками (опоздания, просрочка) и принятые платежи. */
-export function ContractHistory({ c }: { c: Contract }) {
+export function ContractHistory({ c, section }: { c: Contract; section?: "history" | "schedule" }) {
   const today = businessToday();
   const year = today.slice(0, 4);
   const down = downPaid(c);
@@ -276,27 +443,32 @@ export function ContractHistory({ c }: { c: Contract }) {
   ];
   return (
     <View style={{ gap: space.lg }}>
-      {c.status === "cancelled" || c.schedule.length === 0 ? null : (
+      {section === "history" || c.status === "cancelled" || items.length === 0 ? null : section ===
+        "schedule" ? (
+        <ContractCalendar items={items} />
+      ) : (
         <View style={{ gap: space.md }}>
           <SectionTitle title={t.native.schedule.title} count={items.length} />
           <ScheduleList items={items} />
         </View>
       )}
 
-      <View style={{ gap: space.md }}>
-        <SectionTitle title={K.payments} count={c.payments.length} />
-        {c.payments.length === 0 ? (
-          <AppText tone="mute" style={{ paddingHorizontal: space.xxs }}>
-            {K.noPaymentsYet}
-          </AppText>
-        ) : (
-          <Card variant="list">
-            {c.payments.map((p, i) => (
-              <PaymentRow key={p.id} p={p} year={year} separator={i > 0} />
-            ))}
-          </Card>
-        )}
-      </View>
+      {section !== "schedule" ? (
+        <View style={{ gap: space.md }}>
+          <SectionTitle title={K.payments} count={c.payments.length} />
+          {c.payments.length === 0 ? (
+            <AppText tone="mute" style={{ paddingHorizontal: space.xxs }}>
+              {K.noPaymentsYet}
+            </AppText>
+          ) : (
+            <Card variant="list">
+              {c.payments.map((p, i) => (
+                <PaymentRow key={p.id} p={p} year={year} separator={i > 0} />
+              ))}
+            </Card>
+          )}
+        </View>
+      ) : null}
     </View>
   );
 }

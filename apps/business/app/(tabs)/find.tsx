@@ -17,6 +17,7 @@ import {
   SearchField,
   SectionTitle,
   StatusText,
+  useTheme,
 } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
 import { Redirect, useRouter } from "expo-router";
@@ -35,13 +36,33 @@ const SHOWN = 30;
 export default function FindScreen() {
   const online = useOnline();
   const canView = useCan("contracts.view");
+  const router = useRouter();
+  const { colors } = useTheme();
+  const create = useCan("contracts.create");
+  const quote = useCan("tariffs.view");
   const [text, setText] = useState("");
   if (!canView) return <Redirect href="/" />;
   return (
     <Screen testID="merchant-register">
-      <ScreenHeader title="Рассрочки" />
+      <ScreenHeader
+        title="Рассрочки"
+        {...(create && quote
+          ? {
+              action: {
+                icon: icons.Plus,
+                label: "Новая рассрочка",
+                onPress: () => router.push("/calculator?mode=new"),
+              },
+            }
+          : {})}
+      />
       <View style={{ gap: space.md }}>
-        <SearchField value={text} onChangeText={setText} placeholder="Имя, телефон или договор" />
+        <SearchField
+          value={text}
+          onChangeText={setText}
+          style={{ borderRadius: 12, borderWidth: 1, borderColor: colors.fieldEdge }}
+          placeholder="Клиент или № договора"
+        />
         <RegisterResults text={text} online={online} />
       </View>
     </Screen>

@@ -107,7 +107,10 @@ function RequestBody({ r }: { r: OrgRequest }) {
           throwOnError: false,
         }),
       ),
-    onSuccess: (next) => client.setQueryData(keys.request(me.org?.id ?? "none", r.id), next),
+    onSuccess: (next) => {
+      client.setQueryData(keys.request(me.org?.id ?? "none", r.id), next);
+      void client.invalidateQueries({ queryKey: ["business", me.org?.id, "requests"] });
+    },
   });
   const title = r.title ?? R.storeLevel;
   const who = r.buyerName ?? R.noName;

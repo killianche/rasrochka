@@ -20,7 +20,6 @@ import {
   Card,
   EmptyState,
   Icon,
-  IconBadge,
   Initials,
   icons,
   LinkButton,
@@ -28,7 +27,6 @@ import {
   Money,
   NoticePlate,
   Screen,
-  ScreenHeader,
   SectionTitle,
   StatusText,
   useTheme,
@@ -54,6 +52,7 @@ const shortName = (c: DeviceRow["client"]) => `${c.firstName} ${c.lastName.slice
 
 export default function TodayScreen() {
   const me = useMe();
+  const router = useRouter();
   const options = todayQuery(me);
   useSeedFromDevice(options.queryKey, () => loadSaved(me).then((s) => s.today));
   // Поток событий подключён — опрос редкий; нет — раз в минуту.
@@ -62,10 +61,27 @@ export default function TodayScreen() {
   const minutes = Math.round(Math.abs(skew) / 60_000);
   return (
     <Screen testID="merchant-overview">
-      <ScreenHeader
-        title="Обзор"
-        {...(query.data ? { titleMute: formatDayMonth(query.data.date) } : {})}
-      />
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "baseline",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: space.xs,
+        }}
+      >
+        <AppText variant="title" role="heading">
+          Обзор
+        </AppText>
+        {query.data ? (
+          <AppText variant="small" tone="mute">
+            {new Intl.DateTimeFormat("ru-RU", { weekday: "short", timeZone: "UTC" })
+              .format(new Date(query.data.date))
+              .replace(/^./, (v) => v.toUpperCase())}
+            , {formatDayMonth(query.data.date)}
+          </AppText>
+        ) : null}
+      </View>
       <View style={{ gap: space.md, marginTop: space.sm }}>
         {clockSkewTooBig(skew) ? (
           <NoticePlate
@@ -76,6 +92,7 @@ export default function TodayScreen() {
         <OutboxSummary />
         <QueryView query={query}>{(data) => <Queues data={data} />}</QueryView>
       </View>
+      <LinkButton title="Все сервисы" onPress={() => router.navigate(businessHref("more"))} />
     </Screen>
   );
 }
@@ -120,7 +137,6 @@ export const TODAY_BLOCKS: BlockImpls<TodayBlock, DeviceToday, ReactNode> = {
           limit={COLLECTIONS.queueSize}
           overdue
           first={step}
-          firstAccept={data.dueToday.length === 0}
         />
       ) : null,
   },
@@ -133,9 +149,7 @@ export const TODAY_BLOCKS: BlockImpls<TodayBlock, DeviceToday, ReactNode> = {
           rows={data.dueToday}
           limit={LISTS.previewRows}
           overdue={false}
-          live
           first={step}
-          firstAccept
         />
       ) : null,
   },
@@ -143,7 +157,7 @@ export const TODAY_BLOCKS: BlockImpls<TodayBlock, DeviceToday, ReactNode> = {
 
 function Queues({ data }: { data: DeviceToday }) {
   return (
-    <View style={{ gap: space.xxl - space.xxs }}>
+    <View style={{ gap: space.lg }}>
       {renderBlocks(BUSINESS_SCREENS.today.blocks, TODAY_BLOCKS, data, (id, node: ReactNode) => (
         <Fragment key={id}>{node}</Fragment>
       ))}
@@ -159,7 +173,6 @@ function Queue({
   overdue,
   live = false,
   first,
-  firstAccept = false,
 }: {
   title: string;
   hint?: string;
@@ -170,8 +183,6 @@ function Queue({
   live?: boolean;
   /** Номер блока на экране — с него начинается ступенька строк. */
   first: number;
-  /** У первой строки — залитая «Принять» (одна на экран), у остальных — знак. */
-  firstAccept?: boolean;
 }) {
   const { reduceMotion } = useTheme();
   const [open, setOpen] = useState(false);
@@ -210,7 +221,7 @@ function Queue({
                   : (i - limit) * ROW_STEP
               }
             >
-              <Row row={r} overdue={overdue} separator={i > 0} primary={firstAccept && i === 0} />
+              <Row row={r} overdue={overdue} separator={i > 0} />
             </Appear>
           </Animated.View>
         ))}
@@ -230,13 +241,11 @@ function Row({
   row,
   overdue,
   separator,
-  primary,
 }: {
   row: DeviceRow;
   overdue: boolean;
   separator: boolean;
   /** Залитая «Принять» — у одной строки на экране. */
-  primary: boolean;
 }) {
   const router = useRouter();
   const canAccept = useCan("payments.accept");
@@ -278,12 +287,14 @@ function Row({
       accessibilityLabel={spoken}
       separator={separator}
       leading={
-        <Initials
-          name={name}
-          small
-          {...(letter ? { letter } : {})}
-          {...(mark?.stop ? { stop: true } : {})}
-        />
+        mark ? (
+          <Initials
+            name={name}
+            small
+            {...(letter ? { letter } : {})}
+            {...(mark?.stop ? { stop: true } : {})}
+          />
+        ) : undefined
       }
       leadingWidth={size.avatar}
       subtitle={
@@ -298,18 +309,15 @@ function Row({
             accessibilityLabel={T.overduePill(row.overdueDays)}
           />
         ) : overdue ? undefined : (
-          <Money kop={due} variant="small" tone="mute" />
+          <AppText variant="small" tone="mute">
+            {row.number}
+          </AppText>
         )
       }
-      {...(overdue ? { trailing: <Money kop={due} variant="strong" /> } : {})}
+      trailing={<Money kop={due} variant="strong" />}
       trailingLabel={amount}
       {...(canAccept
         ? {
-            // Одна залитая «Принять» на экран; остальные строки нажимаются целиком,
-            // без одинаковых значков в каждой (владелец: «чисто, без лишнего»).
-            ...(primary
-              ? { action: <IconBadge icon={icons.Wallet} label={t.payments.accept.open} /> }
-              : {}),
             onPress: () => router.push(businessHref("accept", { id: row.contractId })),
             accessibilityHint: T.acceptLabel(name, amount),
           }

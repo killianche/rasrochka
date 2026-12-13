@@ -103,7 +103,7 @@ export function MerchantRegister({ text }: { text: string }) {
                     separator={index > 0}
                     title={`${c.client.lastName} ${c.client.firstName}`}
                     titleVariant="bodyStrong"
-                    subtitle={c.goods?.name ? `${c.goods.name} · ${c.number}` : c.number}
+                    subtitle={c.goods?.name ? `${c.goods.name}\n${c.number}` : c.number}
                     trailingLabel={formatRub(BigInt(c.remainingKop))}
                     trailingSubLabel={
                       c.overdueKop > 0

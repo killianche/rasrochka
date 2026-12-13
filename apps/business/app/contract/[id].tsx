@@ -9,11 +9,11 @@ import { QueryView } from "@rasrochka/app-shell";
 import { businessHref } from "@rasrochka/rules";
 import { t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
-import { Screen, ScreenHeader } from "@rasrochka/ui-native";
+import { AppText, Screen, ScreenHeader } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { View } from "react-native";
-import { ClientHead, ContractBody } from "@/contract-card";
+import { ContractBody } from "@/contract-card";
 import { BusinessGate, useMe } from "@/gate";
 import { contractQuery } from "@/queries";
 
@@ -41,8 +41,13 @@ function ContractScreen() {
       <QueryView query={query}>
         {(c) => (
           <View style={{ gap: space.lg, marginTop: space.sm }}>
-            <ClientHead name={`${c.client.lastName} ${c.client.firstName}`} c={c} />
+            {c.items[0] ? (
+              <AppText variant="title" role="heading">
+                {c.items[0].name}
+              </AppText>
+            ) : null}
             <ContractBody
+              key={c.id}
               c={c}
               onAccept={() => router.push(businessHref("accept", { id: c.id }))}
             />

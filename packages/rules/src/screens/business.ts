@@ -17,7 +17,7 @@ export const BUSINESS_SCREENS = defineScreens({
     action: "today.view",
     links: ["accept", "contract", ...GATE],
     // Блоки «Сегодня» сверху вниз (код — apps/business/app/(tabs)/index.tsx, TODAY_BLOCKS).
-    blocks: ["hero", "empty", "overdue", "due-today"],
+    blocks: ["hero", "empty", "due-today", "overdue"],
   },
   find: {
     path: "/find",
