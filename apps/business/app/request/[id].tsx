@@ -26,7 +26,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect } from "react";
 import { View } from "react-native";
 import { BusinessGate, useCan, useMe } from "@/gate";
-import { chooseStore, keys, type OrgRequest, requestQuery } from "@/queries";
+import { chooseStore, keys, type OrgRequest, PendingStorePayments, requestQuery } from "@/queries";
 
 const R = t.requests.cabinet;
 const W = t.requests.wish;
@@ -78,7 +78,7 @@ function RequestScreen() {
       {switching && swap.isError ? (
         <View style={{ gap: space.md, marginTop: space.sm }}>
           <AppText tone="dangerInk" role="alert">
-            {A.switchError}
+            {swap.error instanceof PendingStorePayments ? swap.error.message : A.switchError}
           </AppText>
           <Button title={t.common.retry} variant="soft" onPress={() => swap.mutate(org)} />
         </View>

@@ -10,7 +10,6 @@ import { AppText, EmptyState, icons, ListRow, Screen } from "@rasrochka/ui-nativ
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Redirect, useRouter } from "expo-router";
 import { View } from "react-native";
-import { clearCache } from "@/device";
 import { chooseStore, meQuery } from "@/queries";
 import { useSignedIn } from "@/session";
 
@@ -22,14 +21,8 @@ export default function StorePicker() {
   const router = useRouter();
   const me = useQuery({ ...meQuery(), enabled: signedIn });
   const pick = useMutation({
-    mutationFn: async (orgId: string) => {
-      await clearCache();
-      await chooseStore(client, orgId);
-    },
+    mutationFn: (orgId: string) => chooseStore(client, orgId),
     onSuccess: () => {
-      client.removeQueries({
-        predicate: (q) => q.queryKey[0] === "business" && q.queryKey[1] !== "me",
-      });
       router.replace(businessHref("today"));
     },
   });

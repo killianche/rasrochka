@@ -28,7 +28,10 @@ import {
   todayForDevice,
 } from "@rasrochka/offline";
 import { LIVE } from "@rasrochka/rules";
+import { t } from "@rasrochka/texts";
 import { QueryClient, queryOptions } from "@tanstack/react-query";
+import { clearCache } from "./device";
+import { outboxFor } from "./outbox";
 import { app } from "./session";
 
 export type Me = GetMeResponse;
@@ -54,10 +57,26 @@ export const meQuery = () =>
   });
 
 /** Выбрать магазин: новый access с магазином, магазин — в сессии (переживёт обновление входа). */
+export class PendingStorePayments extends Error {}
+
 export async function chooseStore(client: QueryClient, orgId: string): Promise<void> {
+  const me = client.getQueryData<Me>(keys.me);
+  if (me?.org) {
+    if (me.org.id === orgId) return;
+    const box = outboxFor(me.user.id, me.org.id);
+    await box.ready();
+    if (!box.canSignOut())
+      throw new PendingStorePayments(t.business.more.pendingBlocks(box.pending().length));
+  }
   const result = await unwrap(switchOrg({ body: { orgId }, throwOnError: false }));
+  await client.cancelQueries({ queryKey: ["business"] });
   app.store.setAccess(result.accessToken);
   app.setOrg(result.org.id);
+  client.removeQueries({
+    predicate: (q) => q.queryKey[0] === "business" && q.queryKey[1] !== "me",
+  });
+  client.setQueryData<Me>(keys.me, (current) => current && { ...current, org: result.org });
+  if (me?.org) await clearCache();
   await client.invalidateQueries({ queryKey: keys.me });
 }
 

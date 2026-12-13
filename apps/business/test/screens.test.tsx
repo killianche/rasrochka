@@ -14,7 +14,15 @@ import {
   type Outbox,
   type OutboxEntry,
 } from "@rasrochka/offline";
-import { BUSINESS_SCREENS, blockIds, businessToday, daysBetween } from "@rasrochka/rules";
+import {
+  BUSINESS_SCREENS,
+  blockIds,
+  businessToday,
+  canOrg,
+  daysBetween,
+  type OrgAction,
+  type OrgRole,
+} from "@rasrochka/rules";
 import { formatDateNear, t } from "@rasrochka/texts";
 import { ThemeProvider } from "@rasrochka/ui-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -125,7 +133,7 @@ const contractCard = vi.hoisted(() => ({
 }));
 const me = {
   user: { id: "u1", phone: "" },
-  org: { id: ORG, role: "owner" },
+  org: { id: ORG, role: "owner" as OrgRole },
   orgs: [{ id: ORG, name: "Электроника Назрань", role: "owner" }],
 };
 
@@ -140,6 +148,9 @@ vi.mock("expo-router", () => ({
 // Сервер не отвечает: экраны показывают то, что уже лежит в кэше react-query.
 vi.mock("@rasrochka/api-client", async (importOriginal) => ({
   ...(await importOriginal<object>()),
+  switchOrg: vi.fn(async () => ({
+    data: { accessToken: "fixture", org: { id: "o2", role: "cashier" } },
+  })),
   getToday: vi.fn(() => new Promise(() => {})),
   listContracts: vi.fn(() => new Promise(() => {})),
   acceptPayment: vi.fn(() => new Promise(() => {})),
@@ -151,16 +162,18 @@ const denied = vi.hoisted(() => new Set<string>());
 vi.mock("@/gate", () => ({
   BusinessGate: ({ children }: { children: ReactNode }) => children,
   useMe: () => me,
-  useCan: (action: string) => !denied.has(action),
+  useCan: (action: OrgAction) => canOrg(me.org.role, action) && !denied.has(action),
 }));
 
 vi.mock("@/device", () => ({
+  clearCache: vi.fn(),
   clock: { subscribe: () => () => {}, skewMs: () => 0 },
   getDeviceId: async () => "d1",
 }));
 
 const boxRef = vi.hoisted(() => ({ current: null as Outbox | null }));
 vi.mock("@/outbox", () => ({
+  outboxFor: () => boxRef.current,
   useOutbox: () => {
     const box = boxRef.current as Outbox;
     const entries = useSyncExternalStore(box.subscribe, box.list, box.list);
@@ -170,8 +183,19 @@ vi.mock("@/outbox", () => ({
 
 vi.mock("@/saved", () => ({ useSeedFromDevice: () => {} }));
 
+vi.mock("@/notification-prefs", () => ({
+  NotificationPrefs: ({ codes }: { codes: string[] }) => <span>{codes.join(",")}</span>,
+}));
+vi.mock("@/demo-offline", () => ({ DemoOfflineSwitch: () => null }));
+vi.mock("@/push", () => ({ forgetPush: vi.fn() }));
+vi.mock("@/session", () => ({ app: { store: { setAccess: vi.fn() }, setOrg: vi.fn() } }));
+
+import { switchOrg } from "@rasrochka/api-client";
+import { clearCache } from "@/device";
+import { chooseStore, keys } from "@/queries";
 import FindScreen from "../app/(tabs)/find";
 import TodayScreen from "../app/(tabs)/index";
+import MoreScreen from "../app/(tabs)/more";
 import AcceptRoute from "../app/accept/[id]";
 import ContractRoute from "../app/contract/[id]";
 import { storeTabs } from "../src/workspace-tabs";
@@ -274,6 +298,7 @@ function renderScreen(ui: ReactElement, data: DeviceToday) {
 beforeEach(() => {
   params = {};
   denied.clear();
+  me.org.role = "owner";
   vi.clearAllMocks();
 });
 
@@ -355,6 +380,48 @@ describe("«Принять»: защита на одном телефоне (E2.
     expect(screen.getByText(exact(B.pendingRepeat(rub(big), A.fixAmount)))).toBeTruthy();
     expect(screen.getByText(exact(A.unusual(rub(big), 4, rub(710_000))))).toBeTruthy();
   });
+});
+
+describe("Смена магазина", () => {
+  function currentStore() {
+    const client = new QueryClient();
+    client.setQueryData(keys.me, me);
+    client.setQueryData(keys.today(ORG), today());
+    return client;
+  }
+
+  it("сохраняет очередь и данные при попытке перейти из уведомления", async () => {
+    const box = await useBox([queued("c1", 710_000)]);
+    const client = currentStore();
+    await expect(chooseStore(client, "o2")).rejects.toThrow(t.business.more.pendingBlocks(1));
+    expect(switchOrg).not.toHaveBeenCalled();
+    expect(clearCache).not.toHaveBeenCalled();
+    expect(box.pending()).toHaveLength(1);
+    expect(client.getQueryData(keys.today(ORG))).toBeDefined();
+  });
+
+  it("после отправки очищает данные старого магазина", async () => {
+    await useBox([sent("c1", 710_000, 1)]);
+    const client = currentStore();
+    await chooseStore(client, "o2");
+    expect(clearCache).toHaveBeenCalledOnce();
+    expect(client.getQueryData(keys.today(ORG))).toBeUndefined();
+    expect(client.getQueryData<typeof me>(keys.me)?.org).toEqual({ id: "o2", role: "cashier" });
+  });
+});
+
+describe("Права в меню", () => {
+  it.each(["owner", "cashier"] as const)(
+    "показывает доступные уведомления для %s",
+    async (role) => {
+      me.org.role = role;
+      await useBox([]);
+      renderScreen(<MoreScreen />, today());
+      expect(screen.getByText(/application.new/).textContent?.includes("digest.daily")).toBe(
+        role === "owner",
+      );
+    },
+  );
 });
 
 describe("Кабинет после обычного входа", () => {

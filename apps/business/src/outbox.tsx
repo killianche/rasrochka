@@ -76,7 +76,7 @@ const OutboxContext = createContext<Outbox | null>(null);
  */
 const boxes = new Map<string, Outbox>();
 
-function outboxFor(userId: string, orgId: string): Outbox {
+export function outboxFor(userId: string, orgId: string): Outbox {
   const key = `rasrochka.business.outbox.${userId}.${orgId}`;
   const existing = boxes.get(key);
   if (existing) return existing;
