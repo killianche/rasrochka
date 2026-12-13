@@ -48,11 +48,10 @@ function PeriodBody() {
   if (!valid) return <Redirect href="/forecast" />;
   return (
     <Screen>
-      <ScreenHeader
-        title={t.screens.business.period}
-        variant="detail"
-        onBack={() => router.back()}
-      />
+      <ScreenHeader backLabel="К прогнозу" variant="detail" onBack={() => router.back()} />
+      <AppText role="heading" variant="title">
+        {t.screens.business.period}
+      </AppText>
       <QueryView query={query}>
         {(data) => (
           <View style={{ gap: space.md, marginTop: space.md }}>

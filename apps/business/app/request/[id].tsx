@@ -126,6 +126,9 @@ function RequestBody({ r }: { r: OrgRequest }) {
       <Card>
         <View style={{ gap: space.sm }}>
           <AppText variant="bodyStrong">{title}</AppText>
+          {r.priceKop != null && (
+            <Fact label="Цена в объявлении" value={formatRub(BigInt(r.priceKop))} />
+          )}
           <AppText tone="mute">{phone ? `${who} · ${phone}` : `${who} · ${R.phoneErased}`}</AppText>
           <View style={{ flexDirection: "row" }}>
             {cancelled ? (

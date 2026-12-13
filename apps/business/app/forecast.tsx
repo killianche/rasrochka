@@ -1,6 +1,6 @@
 import { getCollections, unwrap } from "@rasrochka/api-client";
 import { QueryView } from "@rasrochka/app-shell";
-import { formatRub } from "@rasrochka/core";
+import { formatRub, formatRubCompact } from "@rasrochka/core";
 import { businessHref } from "@rasrochka/rules";
 import { formatDayMonth, t } from "@rasrochka/texts";
 import { space } from "@rasrochka/tokens";
@@ -84,7 +84,7 @@ function ForecastBody() {
                 </Card>
                 {rows.length > 0 && (
                   <Card style={{ gap: space.md }}>
-                    <AppText variant="bodyStrong">Платежи по периодам, ₽</AppText>
+                    <AppText variant="bodyStrong">Платежи по периодам</AppText>
                     <ScrollView key={mode} horizontal contentContainerStyle={{ flexGrow: 1 }}>
                       {rows.map((r) => {
                         const label = `${formatDayMonth(r.from)} – ${formatDayMonth(r.to)}`;
@@ -116,10 +116,7 @@ function ForecastBody() {
                               style={{ textAlign: "center", fontSize: 12 }}
                             >
                               {r.amountKop
-                                ? new Intl.NumberFormat("ru-RU", {
-                                    notation: "compact",
-                                    maximumFractionDigits: 1,
-                                  }).format(r.amountKop / 100)
+                                ? formatRubCompact(BigInt(r.amountKop)).replace(/\s₽$/, "\n₽")
                                 : "Нет"}
                             </AppText>
                             <View

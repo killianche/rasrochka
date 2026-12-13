@@ -15,6 +15,7 @@ import {
   type OutboxEntry,
 } from "@rasrochka/offline";
 import {
+  addDays,
   BUSINESS_SCREENS,
   blockIds,
   businessToday,
@@ -216,6 +217,13 @@ vi.mock("@rasrochka/api-client", async (importOriginal) => ({
       ],
     },
   })),
+  listClients: vi.fn(async () => ({
+    data: {
+      items: [{ id: "b1", firstName: "Муса", lastName: "Ганиев", middleName: null, phone: null }],
+      total: 1,
+      pageSize: 20,
+    },
+  })),
   listTariffs: vi.fn(async () => ({
     data: { items: [{ id: "t1", name: "Стандарт", isActive: true, appliesTo: "all" }] },
   })),
@@ -227,6 +235,7 @@ vi.mock("@rasrochka/api-client", async (importOriginal) => ({
           termMonths: 3,
           ok: true,
           quote: {
+            priceKop: 4000000,
             totalKop: 4000000,
             downKop: 1000000,
             remainingKop: 3000000,
@@ -533,6 +542,7 @@ describe("Кабинет после обычного входа", () => {
 
   it("открывает заявку из очереди", async () => {
     renderScreen(<Requests />, today());
+    expect(await screen.findByText(/Цена в объявлении/)).toBeTruthy();
     fireEvent.click(await screen.findByText("Муса"));
     expect(router.push).toHaveBeenCalledWith("/request/r1");
   });
@@ -555,6 +565,78 @@ describe("Кабинет после обычного входа", () => {
     expect(screen.queryByText("Предварительный расчёт")).toBeNull();
     fireEvent.click(screen.getByText("Рассчитать"));
     expect(api.quoteTariff).toHaveBeenCalledTimes(1);
+  });
+  it("переносит нулевой взнос и неполный последний платёж из калькулятора", async () => {
+    const api = await import("@rasrochka/api-client");
+    vi.mocked(api.quoteTariff).mockImplementationOnce(async () => ({
+      data: {
+        warnings: [],
+        options: [
+          {
+            termMonths: 3,
+            ok: true,
+            quote: {
+              priceKop: 2999999,
+              financedKop: 2999999,
+              markupKop: 0,
+              totalKop: 2999999,
+              downKop: 0,
+              remainingKop: 2999999,
+              regularKop: 1000000,
+              lastKop: 999999,
+              termMonths: 3,
+              minDownKop: 0,
+              maxDownKop: 2000000,
+            },
+          },
+        ],
+      },
+      request: new Request("https://example.test"),
+      response: new Response(),
+    }));
+    renderScreen(<Calculator />, today());
+    const type = (label: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    type("Товар", "Кресло");
+    type("Цена товара, ₽", "29999,99");
+    fireEvent.click(await screen.findByText("Рассчитать"));
+    fireEvent.click(await screen.findByText("Оформить на 3 мес."));
+    fireEvent.click(await screen.findByText("Ганиев Муса"));
+    expect((screen.getByLabelText("Товар") as HTMLInputElement).value).toBe("Кресло");
+    const date = `${addDays(businessToday(), 32).slice(0, 7)}-05`;
+    type("Первый платёж", date);
+    fireEvent.click(screen.getByText("Проверить график"));
+    expect(screen.getByText(formatRub(999999n), { normalizer: (v) => v })).toBeTruthy();
+    expect(screen.getByText(formatRub(0n), { normalizer: (v) => v })).toBeTruthy();
+  });
+  it("проверка графика сохраняет товар, цену, взнос и дату при возврате", async () => {
+    params = { mode: "new" };
+    renderScreen(<Calculator />, today());
+    fireEvent.click(await screen.findByText("Ганиев Муса"));
+    const type = (label: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    type("Товар", "Стол");
+    type("Цена товара, ₽", "40000");
+    type("Первый взнос, ₽", "10000");
+    fireEvent.click(await screen.findByText("Рассчитать"));
+    fireEvent.click(await screen.findByText("Выбрать срок"));
+    const date = `${addDays(businessToday(), 32).slice(0, 7)}-05`;
+    type("Первый платёж", date);
+    fireEvent.click(screen.getByText("Проверить график"));
+    expect(await screen.findByText("График платежей")).toBeTruthy();
+    expect(screen.getByText("Стол")).toBeTruthy();
+    expect(
+      screen.getAllByText(formatRub(1000000n), { normalizer: (v) => v }).length,
+    ).toBeGreaterThanOrEqual(3);
+    fireEvent.click(screen.getByText("Изменить условия"));
+    for (const [label, expected] of [
+      ["Товар", "Стол"],
+      ["Цена товара, ₽", "40000"],
+      ["Первый взнос, ₽", "10000"],
+      ["Первый платёж", date],
+    ] as const) {
+      expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe(expected);
+    }
   });
   it("закрывает прямую ссылку оформления для кассира", () => {
     params = { mode: "new" };

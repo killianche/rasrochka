@@ -69,7 +69,12 @@ function Queue() {
                     key={r.id}
                     separator={i > 0}
                     title={r.buyerName || r.phone || "Покупатель"}
-                    subtitle={[r.title, r.priceKop != null ? formatRub(BigInt(r.priceKop)) : null]
+                    subtitle={[
+                      r.title,
+                      r.priceKop != null
+                        ? `Цена в объявлении · ${formatRub(BigInt(r.priceKop))}`
+                        : null,
+                    ]
                       .filter(Boolean)
                       .join(" · ")}
                     trailing={<StatusPill kind="request" status={r.status} />}

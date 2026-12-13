@@ -141,6 +141,7 @@ describe("экран заявки", () => {
   it("товар, кто, телефон, срок и взнос, комментарий; «Связались» меняет статус", async () => {
     renderScreen();
     expect(await screen.findByText("Диван «Мадрид»")).toBeTruthy();
+    expect(screen.getByText("Цена в объявлении")).toBeTruthy();
     const who = `${R.noName} · ${formatPhoneE164("+79281234567")}`;
     expect(screen.getByText(who, { normalizer: (v) => v })).toBeTruthy();
     expect(screen.getByText("6 мес · без взноса")).toBeTruthy();
