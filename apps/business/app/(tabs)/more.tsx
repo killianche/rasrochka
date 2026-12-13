@@ -47,6 +47,7 @@ export default function MoreScreen() {
   const { mode, setMode } = useTheme();
   const canHandleRequests = useCan("requests.handle");
   const canDigest = useCan("today.digest");
+  const canProducts = useCan("products.view");
   const canReport = useCan("reports.view");
   const canViewCash = useCan("cash.view");
   const canViewClients = useCan("clients.view");
@@ -95,6 +96,17 @@ export default function MoreScreen() {
             {`${M.pendingBlocks(waiting.length)} · ${formatRub(BigInt(waiting.reduce((s, e) => s + e.amountKop, 0)))}`}
           </AppText>
         ) : null}
+        {canProducts && (
+          <Card variant="list">
+            <ListRow
+              title={t.screens.business.products}
+              leading={<IconTile icon={icons.Package} />}
+              leadingWidth={size.avatar}
+              action={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
+              onPress={() => router.push(businessHref("products"))}
+            />
+          </Card>
+        )}
         {canReport && (
           <Card variant="list">
             <ListRow

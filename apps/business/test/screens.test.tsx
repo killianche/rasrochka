@@ -218,6 +218,38 @@ vi.mock("@rasrochka/api-client", async (importOriginal) => ({
       ],
     },
   })),
+  listProducts: vi.fn(async () => ({
+    data: {
+      items: [
+        {
+          id: "pr1",
+          title: "Телевизор LG",
+          priceKop: 4999000,
+          sku: "ЭН-0301",
+          stockStatus: "in_stock",
+          status: "active",
+          moderation: { status: "listed" },
+          photos: [],
+          tariffIds: [],
+          installmentEnabled: true,
+        },
+        {
+          id: "pr2",
+          title: "Чайник",
+          priceKop: 499000,
+          sku: "ЭН-0302",
+          stockStatus: "out",
+          status: "active",
+          moderation: { status: "rejected", reason: "Уточните название" },
+          photos: [],
+          tariffIds: [],
+          installmentEnabled: false,
+        },
+      ],
+      nextCursor: null,
+    },
+  })),
+  updateProduct: vi.fn(async () => ({ data: {} })),
   getReports: vi.fn(async () => ({
     data: {
       date: "2026-12-09",
@@ -1079,4 +1111,34 @@ it("показывает фактический первый взнос в гр�
   } finally {
     contractCard.payments.pop();
   }
+});
+
+describe("Каталог магазина", () => {
+  it("отличает отклонённое объявление от опубликованного и защищает просмотр", async () => {
+    const { default: Products } = await import("../app/products");
+    denied.add("products.edit");
+    renderScreen(<Products />, today());
+    await screen.findByText("Телевизор LG");
+    fireEvent.click(screen.getByText("Вне витрины"));
+    expect(screen.queryByText("Телевизор LG")).toBeNull();
+    fireEvent.click(screen.getByText("Чайник"));
+    expect(screen.getByText("Уточните название")).toBeTruthy();
+    expect(screen.queryByText("Сохранить")).toBeNull();
+  });
+  it("изменяет цену в копейках с сохранением статуса и артикула", async () => {
+    const api = await import("@rasrochka/api-client");
+    const { default: Products } = await import("../app/products");
+    renderScreen(<Products />, today());
+    fireEvent.click(await screen.findByText("Телевизор LG"));
+    fireEvent.change(screen.getByLabelText("Цена, ₽"), { target: { value: "45999,50" } });
+    fireEvent.click(screen.getByText("Сохранить"));
+    await waitFor(() =>
+      expect(api.updateProduct).toHaveBeenCalledWith(
+        expect.objectContaining({
+          path: { id: "pr1" },
+          body: expect.objectContaining({ sku: "ЭН-0301", status: "active", priceKop: 4599950 }),
+        }),
+      ),
+    );
+  });
 });

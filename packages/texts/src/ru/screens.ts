@@ -25,6 +25,7 @@ export const screens = {
     identity: "Подтвердите, что это вы",
   },
   business: {
+    products: "Товары",
     reports: "Отчёты",
     forecast: "Прогноз поступлений",
     period: "Платежи за период",
