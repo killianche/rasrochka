@@ -137,7 +137,7 @@ const me = {
   orgs: [{ id: ORG, name: "Электроника Назрань", role: "owner" }],
 };
 
-const router = { push: vi.fn(), back: vi.fn(), replace: vi.fn() };
+const router = { setParams: vi.fn(), push: vi.fn(), back: vi.fn(), replace: vi.fn() };
 let params: Record<string, string> = {};
 vi.mock("expo-router", () => ({
   useRouter: () => router,
@@ -152,7 +152,15 @@ vi.mock("@rasrochka/api-client", async (importOriginal) => ({
     data: { accessToken: "fixture", org: { id: "o2", role: "cashier" } },
   })),
   getToday: vi.fn(() => new Promise(() => {})),
-  listContracts: vi.fn(() => new Promise(() => {})),
+  listContracts: vi.fn(async () => ({
+    data: {
+      total: 1,
+      items: [
+        { ...contractCard, goods: { name: "Холодильник" }, overdueKop: 500_000, overdueDays: 9 },
+      ],
+    },
+    response: { ok: true },
+  })),
   acceptPayment: vi.fn(() => new Promise(() => {})),
   getContract: vi.fn(async () => ({ data: contractCard, response: { ok: true } })),
 }));
@@ -445,7 +453,18 @@ describe("Кабинет после обычного входа", () => {
   it("открывает реестр с фильтрами вместо прежнего поиска", async () => {
     renderScreen(<FindScreen />, today());
     await screen.findByText("Рассрочки");
-    expect(screen.getByText("Просрочка")).toBeTruthy();
+    fireEvent.click(screen.getByText("Просрочены"));
+    expect(router.setParams).toHaveBeenCalledWith({ status: "overdue" });
+    fireEvent.click(screen.getByText("Ждут подписи"));
+    expect(router.setParams).toHaveBeenCalledWith({ status: "awaiting_signature" });
+  });
+
+  it("показывает товар, номер и срок просрочки одного договора", async () => {
+    params = { status: "overdue" };
+    renderScreen(<FindScreen />, today());
+    await screen.findByText(/Холодильник/);
+    expect(screen.getByText(/А-000004/)).toBeTruthy();
+    expect(screen.getByText(/Просрочка · 9 дн/)).toBeTruthy();
   });
 });
 
