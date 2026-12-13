@@ -14413,6 +14413,16 @@ export type GetCashDayResponses = {
      * Default Response
      */
     200: {
+        receipts?: Array<{
+            paymentId: string;
+            contractId: string;
+            number: string;
+            goods: string | null;
+            amountKop: number;
+            method: string;
+            kind: string;
+            at: string;
+        }>;
         date: string;
         onlyOwn: boolean;
         totalKop: number;

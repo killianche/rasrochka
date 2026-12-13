@@ -240,6 +240,21 @@ export const todayResponseSchema = z.object({
 export const cashQuerySchema = z.object({ date: isoDate.optional() });
 
 export const cashResponseSchema = z.object({
+  /** Старые серверы возвращают только итоги и отмены. */
+  receipts: z
+    .array(
+      z.object({
+        paymentId: z.uuid(),
+        contractId: z.uuid(),
+        number: z.string(),
+        goods: z.string().nullable(),
+        amountKop: kop,
+        method: z.string(),
+        kind: z.string(),
+        at: isoDateTime,
+      }),
+    )
+    .optional(),
   date: isoDate,
   /** Видны только свои платежи (роль не из CASH.allStaffRoles). */
   onlyOwn: z.boolean(),

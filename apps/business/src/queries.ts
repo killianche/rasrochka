@@ -153,10 +153,11 @@ export const contractQuery = (me: Me, id: string) =>
     queryFn: ({ signal }) => unwrap(getContract({ path: { id }, signal, throwOnError: false })),
   });
 
-export const cashQuery = (me: Me) =>
+export const cashQuery = (me: Me, date?: string) =>
   queryOptions({
-    queryKey: keys.cash(me.org?.id ?? "none"),
-    queryFn: ({ signal }) => unwrap(getCashDay({ query: {}, signal, throwOnError: false })),
+    queryKey: [...keys.cash(me.org?.id ?? "none"), me.user.id, me.org?.role, date ?? "today"],
+    queryFn: ({ signal }) =>
+      unwrap(getCashDay({ query: date ? { date } : {}, signal, throwOnError: false })),
     refetchInterval: LIVE.appFallbackPollMs,
   });
 

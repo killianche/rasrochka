@@ -214,6 +214,26 @@ async function cashDay(tx: DbTx, date: string, own: string | null) {
     })),
   };
 }
+/** Те же границы дня и область видимости, что у суммы кассы. */
+async function cashReceipts(tx: DbTx, date: string, own: string | null) {
+  const { rows } = await tx.execute<Json>(sql`
+ select p.id,p.contract_id,c.number,p.amount,p.method,p.kind,p.confirmed_at,
+   (select string_agg(i.name, ', ' order by i.name) from public.contract_items i where i.contract_id=c.id) as goods
+ from public.payments p join public.contracts c on c.id=p.contract_id and c.org_id=p.org_id
+ where ${acceptedIn(date, date)} and (${own}::uuid is null or p.received_by=${own}::uuid)
+ order by p.confirmed_at desc,p.id desc`);
+  return rows.map((r) => ({
+    paymentId: String(r.id),
+    contractId: String(r.contract_id),
+    number: String(r.number),
+    goods: str(r.goods),
+    amountKop: num(r.amount),
+    method: String(r.method),
+    kind: String(r.kind),
+    at: iso(r.confirmed_at),
+  }));
+}
+
 /** Сторно за день списком (разбор цикла 13, Б-3) — те же условия reversedIn, что итог. */
 async function cashReversals(tx: DbTx, date: string, own: string | null) {
   const { rows } = await tx.execute<Json>(sql`
@@ -1160,6 +1180,7 @@ export const paymentRoutes: FastifyPluginAsyncZod<PaymentRoutesOptions> = async 
           date,
           onlyOwn,
           ...(await cashDay(tx, date, onlyOwn ? staff.userId : null)),
+          receipts: await cashReceipts(tx, date, onlyOwn ? staff.userId : null),
           reversals: await cashReversals(tx, date, onlyOwn ? staff.userId : null),
         }));
       },

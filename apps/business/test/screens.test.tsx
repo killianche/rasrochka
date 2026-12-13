@@ -165,6 +165,59 @@ vi.mock("@rasrochka/api-client", async (importOriginal) => ({
       nextCursor: null,
     },
   })),
+  getCashDay: vi.fn(async () => ({
+    data: {
+      date: "2026-12-09",
+      onlyOwn: false,
+      count: 3,
+      totalKop: 4850000,
+      reversedCount: 1,
+      reversedKop: 1000000,
+      netKop: 3850000,
+      receipts: [
+        {
+          paymentId: "p1",
+          contractId: "c1",
+          number: "А-000004",
+          goods: "Холодильник",
+          amountKop: 1000000,
+          method: "cash",
+          kind: "regular",
+          at: "2026-12-09T10:00:00Z",
+        },
+        {
+          paymentId: "p2",
+          contractId: "c2",
+          number: "А-000021",
+          goods: "Телевизор",
+          amountKop: 1450000,
+          method: "terminal",
+          kind: "regular",
+          at: "2026-12-09T09:45:00Z",
+        },
+        {
+          paymentId: "p3",
+          contractId: "c3",
+          number: "А-000022",
+          goods: "Диван",
+          amountKop: 2400000,
+          method: "cash",
+          kind: "down_payment",
+          at: "2026-12-09T06:10:00Z",
+        },
+      ],
+      reversals: [
+        {
+          paymentId: "p1",
+          contractId: "c1",
+          number: "А-000004",
+          amountKop: 1000000,
+          reason: "Ошибка в сумме",
+          at: "2026-12-09T10:01:00Z",
+        },
+      ],
+    },
+  })),
   getReports: vi.fn(async () => ({
     data: {
       date: "2026-12-09",
@@ -962,4 +1015,68 @@ describe("Отчёты магазина", () => {
       view.unmount();
     }
   });
+});
+
+describe("Лента кассы", () => {
+  it("группирует поступления по деловому времени и учитывает отмену один раз", async () => {
+    const { default: CashDay } = await import("../app/cash-day");
+    await useBox([]);
+    renderScreen(<CashDay />, today());
+    await screen.findByText("Лента платежей");
+    expect(screen.getByText("Отмена платежа")).toBeTruthy();
+    expect(screen.getByText("Отменён")).toBeTruthy();
+    expect(screen.getByText("День").compareDocumentPosition(screen.getByText("Утро")) & 4).toBe(4);
+    expect(screen.getByText(formatRub(3850000n), { normalizer: (v) => v })).toBeTruthy();
+    expect(screen.getAllByText(formatRub(1450000n), { normalizer: (v) => v })).toHaveLength(2);
+    fireEvent.click(screen.getByText("Телевизор"));
+    expect(router.push).toHaveBeenCalledWith("/contract/c2");
+  });
+});
+describe("переход в кассу после оплаты", () => {
+  it.each([true, false])("доступ к кассе %s, одна отправка", async (allowed) => {
+    if (!allowed) denied.add("cash.view");
+    const send = vi.fn(async () => ({
+      type: "ok" as const,
+      paymentId: "p2",
+      replay: false,
+      similar: false,
+    }));
+    const box = createOutbox({ storage: memoryStorage([]), send, newKey: () => "k-result" });
+    await box.ready();
+    boxRef.current = box;
+    params = { id: "c1" };
+    renderScreen(<AcceptRoute />, today());
+    const pay = await screen.findByRole("button", { name: A.submit(formatRub(500_000n)) });
+    fireEvent.click(pay);
+    fireEvent.click(pay);
+    await screen.findByText(A.doneHeading);
+    expect(send).toHaveBeenCalledTimes(1);
+    if (allowed) {
+      fireEvent.click(screen.getByText("Открыть кассу"));
+      expect(router.replace).toHaveBeenCalledWith("/cash-day");
+    } else expect(screen.queryByText("Открыть кассу")).toBeNull();
+  });
+});
+
+it("показывает фактический первый взнос в графике и истории", async () => {
+  await useBox([]);
+  params = { id: "c1" };
+  contractCard.payments.push({
+    id: "dp",
+    amountKop: 1000000,
+    paidOn: "2026-08-05",
+    method: "cash",
+    status: "confirmed",
+    kind: "down_payment",
+  });
+  try {
+    renderScreen(<ContractRoute />, today());
+    await screen.findByText("Холодильник Indesit");
+    expect(document.body.textContent).toContain(formatRub(1000000n));
+    fireEvent.click(screen.getByRole("tab", { name: "История" }));
+    expect(document.body.textContent).toContain("Первый взнос");
+    expect(document.body.textContent).toContain(formatRub(1000000n));
+  } finally {
+    contractCard.payments.pop();
+  }
 });

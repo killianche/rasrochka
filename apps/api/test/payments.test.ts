@@ -107,6 +107,99 @@ describe("приём платежа", () => {
     expect(Number(row.next_due_amount)).toBe(card.schedule[1].amountKop);
   });
 
+  it("24 000 ₽ с повтором и отменой — один приём, три распределения и нулевое изменение кассы", async () => {
+    // Наценка 10% на остаток после взноса. После округления к оплате ровно 30 000 ₽.
+    const { owner, id, card } = await activeContract("fifo", {
+      priceKop: 3_727_300,
+      termMonths: 3,
+    });
+    const cashier = await member(owner.orgId, "cashier");
+    const foreign = await ownerWithStore(app, codes, "Другой магазин");
+    const cash = async () => (await call(owner.orgToken, "GET", "/v1/org/cash")).json();
+    const read = async () => (await call(owner.orgToken, "GET", `/v1/org/contracts/${id}`)).json();
+    const report = async () => (await call(owner.orgToken, "GET", "/v1/org/reports")).json();
+    const before = await cash();
+    const beforeReport = await report();
+    expect(beforeReport.monthToDate).toMatchObject({ paymentsKop: 0, downPaymentsKop: 1_000_000 });
+    expect(beforeReport.months.at(-1).collectedKop).toBe(before.netKop);
+    expect(before).toMatchObject({ totalKop: 1_000_000, count: 1 });
+    expect(card.remainingKop).toBe(3_000_000);
+    expect(card.schedule.map((r: { amountKop: number }) => r.amountKop)).toEqual([
+      1_000_000, 1_000_000, 1_000_000,
+    ]);
+    const headers = key();
+    const send = () => accept(cashier.orgToken, id, 2_400_000, headers);
+    const [a, b] = await Promise.all([send(), send()]);
+    for (const response of [a, b, await send()]) {
+      expect(response.statusCode, response.body).toBe(200);
+      expect(response.json()).toMatchObject({
+        remainingKop: 600_000,
+        payment: {
+          id: a.json().payment.id,
+          allocations: [
+            { seq: 1, amountKop: 1_000_000 },
+            { seq: 2, amountKop: 1_000_000 },
+            { seq: 3, amountKop: 400_000 },
+          ],
+        },
+      });
+    }
+    expect([a.json().replay, b.json().replay].sort()).toEqual([false, true]);
+    expect((await accept(foreign.orgToken, id, 100)).statusCode).toBe(404);
+    expect(await cash()).toMatchObject({ totalKop: 3_400_000, count: 2 });
+    const acceptedReport = await report();
+    expect(acceptedReport.months.at(-1).collectedKop).toBe((await cash()).netKop);
+    expect(acceptedReport.monthToDate).toMatchObject({
+      paymentsKop: 2_400_000,
+      downPaymentsKop: 1_000_000,
+    });
+    expect((await read()).remainingKop).toBe(600_000);
+    const reverse = await call(
+      owner.orgToken,
+      "POST",
+      `/v1/org/payments/${a.json().payment.id}/reverse`,
+      { reason: "wrong_amount" },
+    );
+    expect(reverse.statusCode, reverse.body).toBe(200);
+    expect(await cash()).toMatchObject({
+      totalKop: 3_400_000,
+      count: 2,
+      netKop: before.netKop,
+      reversedCount: 1,
+      reversedKop: 2_400_000,
+    });
+    const ledger = await cash();
+    expect(ledger.receipts).toHaveLength(2);
+    expect(ledger.reversals).toEqual([
+      expect.objectContaining({ paymentId: a.json().payment.id, amountKop: 2400000 }),
+    ]);
+    const reversedReport = await report();
+    expect(reversedReport.months.at(-1).collectedKop).toBe(before.netKop);
+    expect(reversedReport.monthToDate).toMatchObject({
+      paymentsKop: 0,
+      downPaymentsKop: 1_000_000,
+    });
+    const after = await read();
+    expect(after.remainingKop).toBe(3_000_000);
+    for (const type of ["payment.accepted", "payment.reversed"]) {
+      expect(after.events.filter((event: { type: string }) => event.type === type)).toHaveLength(1);
+    }
+  });
+  it("два сотрудника одновременно принимают полный остаток — касса пополняется один раз", async () => {
+    const { owner, id, card } = await activeContract();
+    const cashier = await member(owner.orgId, "cashier");
+    const results = await Promise.all(
+      [owner, cashier].map((staff) => accept(staff.orgToken, id, card.remainingKop)),
+    );
+    expect(results.filter((r) => r.statusCode === 200)).toHaveLength(1);
+    expect(results.some((r) => r.statusCode >= 400 && r.statusCode < 500)).toBe(true);
+    expect((await call(owner.orgToken, "GET", "/v1/org/cash")).json()).toMatchObject({
+      totalKop: 1_000_000 + card.remainingKop,
+      count: 2,
+    });
+    expect(Number((await contractRow(id)).remaining_total)).toBe(0);
+  });
+
   it("двойное нажатие параллельно (тот же ключ) — один платёж", async () => {
     const { owner, id } = await activeContract();
     const headers = key();
@@ -381,6 +474,16 @@ describe("«Сегодня», касса", () => {
     expect(ownerCash.byStaff).toHaveLength(2);
     const cashierCash = (await call(cashier.orgToken, "GET", "/v1/org/cash")).json();
     expect(cashierCash).toMatchObject({ onlyOwn: true, totalKop: 200_000, count: 1 });
+    expect(ownerCash.receipts.map((p: { amountKop: number }) => p.amountKop).sort()).toEqual([
+      1000000, 200000, 300000,
+    ]);
+    expect(cashierCash.receipts).toEqual([
+      expect.objectContaining({
+        contractId: id,
+        amountKop: 200000,
+        goods: "Samsung Galaxy A55 8/256",
+      }),
+    ]);
     expect(cashierCash.byStaff.map((s: { userId: string }) => s.userId)).toEqual([cashier.userId]);
   });
 

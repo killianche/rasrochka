@@ -109,7 +109,10 @@ export function contractFlow(app: App, codes: CapturedCodes, t: TestDatabase) {
   }
 
   /** Работающий магазин, условия и действующий договор (подпись звонком, взнос наличными). */
-  async function activeContract(order: "fifo" | "from_end" = "fifo") {
+  async function activeContract(
+    order: "fifo" | "from_end" = "fifo",
+    terms = { priceKop: 4_599_000, termMonths: 6 },
+  ) {
     const owner = await ownerWithStore(app, codes);
     await t.adminPool.query(
       `update orgs set status = 'active', showcase_trusted = true where id = $1`,
@@ -133,8 +136,8 @@ export function contractFlow(app: App, codes: CapturedCodes, t: TestDatabase) {
     const draft = await call(owner.orgToken, "POST", "/v1/org/contracts", {
       personId,
       tariffId: tariff.json().id,
-      items: [{ name: "Samsung Galaxy A55 8/256", qty: 1, unitPriceKop: 4_599_000 }],
-      termMonths: 6,
+      items: [{ name: "Samsung Galaxy A55 8/256", qty: 1, unitPriceKop: terms.priceKop }],
+      termMonths: terms.termMonths,
       downKop: 1_000_000,
       firstDueDate: nextFifth(),
       clauses: [],
@@ -160,8 +163,8 @@ export function contractFlow(app: App, codes: CapturedCodes, t: TestDatabase) {
     );
     expect(active.statusCode, active.body).toBe(200);
     const q = quoteTariff(tariffFromKop({ ...TARIFF }), {
-      price: 4_599_000n,
-      termMonths: 6,
+      price: BigInt(terms.priceKop),
+      termMonths: terms.termMonths,
       down: 1_000_000n,
     });
     return { owner, id, personId, phone, card: active.json(), rows: schedule(q, nextFifth()) };

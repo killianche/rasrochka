@@ -112,6 +112,7 @@ function AcceptScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const me = useMe();
   const allowed = useCan("payments.accept");
+  const canViewCash = useCan("cash.view");
   const router = useRouter();
   // Договор — из того, что уже есть: «Сегодня» или список для поиска (и без сети).
   const today = useQuery({ ...todayQuery(me), enabled: false });
@@ -157,6 +158,9 @@ function AcceptScreen() {
               : `${formatRub(BigInt(done.amountKop))} · ${B.savedText}`
           }
           doneTitle={A.done}
+          {...(done.online && canViewCash
+            ? { next: { title: "Открыть кассу", onPress: () => router.replace("/cash-day") } }
+            : {})}
           onDone={() => router.back()}
         />
       ) : !allowed ? (
