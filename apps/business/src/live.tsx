@@ -51,6 +51,8 @@ export function useLivePollMs(): number {
 export function invalidateLive(client: QueryClient, orgId: string): void {
   void client.invalidateQueries({ queryKey: keys.today(orgId) });
   void client.invalidateQueries({ queryKey: keys.cash(orgId) });
+  void client.invalidateQueries({ queryKey: ["business", orgId, "reports"] });
+  void client.invalidateQueries({ queryKey: ["business", orgId, "forecast"] });
   void client.invalidateQueries({ queryKey: ["business", orgId, "contract"] });
   // Договоры для поиска — все страницы магазина, а вкладка «Найти» остаётся
   // смонтированной: не грузим их на каждый платёж, перечитаются при следующем

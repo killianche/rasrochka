@@ -164,6 +164,58 @@ vi.mock("@rasrochka/api-client", async (importOriginal) => ({
       nextCursor: null,
     },
   })),
+  getReports: vi.fn(async () => ({
+    data: {
+      date: "2026-12-09",
+      months: [
+        { month: "2026-11", collectedKop: 0, scheduledKop: 3560000, newContracts: 0 },
+        { month: "2026-12", collectedKop: 23800000, scheduledKop: 40000000, newContracts: 3 },
+      ],
+      monthToDate: { paymentsKop: 23800000, downPaymentsKop: 0 },
+      restOfMonth: { until: "2026-12-31", waitKop: 3050000 },
+    },
+  })),
+  getCollections: vi.fn(async () => ({
+    data: {
+      date: "2026-12-09",
+      weeks: [
+        { from: "2026-12-08", to: "2026-12-14", amountKop: 450000, payments: 1 },
+        { from: "2026-12-15", to: "2026-12-21", amountKop: 1800000, payments: 3 },
+        { from: "2026-12-22", to: "2026-12-28", amountKop: 0, payments: 0 },
+        { from: "2026-12-29", to: "2027-01-04", amountKop: 820000, payments: 2 },
+        { from: "2027-01-05", to: "2027-01-11", amountKop: 5400000, payments: 5 },
+        { from: "2027-01-12", to: "2027-01-18", amountKop: 520000, payments: 1 },
+      ],
+      months: [{ from: "2027-02-01", to: "2027-02-28", amountKop: 0, payments: 0 }],
+      aging: [
+        { fromDays: 8, toDays: 30, amountKop: 600000, contracts: 1 },
+        { fromDays: 31, toDays: 60, amountKop: 1900000, contracts: 1 },
+      ],
+      overdueKop: 2500000,
+    },
+  })),
+  getForecastRows: vi.fn(async ({ query }: { query: { from: string; to: string } }) => ({
+    data: {
+      ...query,
+      totalKop: 820000,
+      items: [
+        {
+          contractId: "c1",
+          number: "А-000004",
+          dueDate: query.from,
+          amountKop: 300000,
+          client: { firstName: "Муса", lastName: "Ганиев" },
+        },
+        {
+          contractId: "c2",
+          number: "А-000021",
+          dueDate: query.to,
+          amountKop: 520000,
+          client: { firstName: "Мадина", lastName: "Алиева" },
+        },
+      ],
+    },
+  })),
   listTariffs: vi.fn(async () => ({
     data: { items: [{ id: "t1", name: "Стандарт", isActive: true, appliesTo: "all" }] },
   })),
@@ -783,5 +835,49 @@ describe("Карточка покупателя", () => {
     renderScreen(<ClientRoute />, today());
 
     expect(screen.getByTestId("redirect").textContent).toBe("/more");
+  });
+});
+
+describe("Отчёты магазина", () => {
+  it("месяц без поступлений и возврат к текущему", async () => {
+    const { default: Reports } = await import("../app/reports");
+    renderScreen(<Reports />, today());
+    await screen.findByText("Первые взносы");
+    fireEvent.click(screen.getByLabelText("Предыдущий месяц"));
+    expect(screen.getByText("Ноябрь 2026")).toBeTruthy();
+    expect(screen.queryByText("Первые взносы")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Следующий месяц"));
+    fireEvent.click(screen.getByText("Прогноз поступлений"));
+    expect(router.push).toHaveBeenCalledWith("/forecast");
+  });
+  it("открывает период через границу года и показывает пустой месяц", async () => {
+    const { default: Forecast } = await import("../app/forecast");
+    renderScreen(<Forecast />, today());
+    fireEvent.click(await screen.findByLabelText(/29 декабря.*4 января/));
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: "/forecast-period",
+      params: { from: "2026-12-29", to: "2027-01-04" },
+    });
+    fireEvent.click(screen.getByText("По месяцам"));
+    expect(screen.getByText("Нет платежей по графику")).toBeTruthy();
+  });
+  it("из платежей за период переходит в договор", async () => {
+    const { default: Period } = await import("../app/forecast-period");
+    params = { from: "2026-12-29", to: "2027-01-04" };
+    renderScreen(<Period />, today());
+    fireEvent.click(await screen.findByText("Мадина А."));
+    expect(router.push).toHaveBeenCalledWith("/contract/c2");
+  });
+  it("закрывает кассиру прямые ссылки", async () => {
+    me.org.role = "cashier";
+    for (const Page of [
+      (await import("../app/reports")).default,
+      (await import("../app/forecast")).default,
+      (await import("../app/forecast-period")).default,
+    ]) {
+      const view = renderScreen(<Page />, today());
+      expect(screen.getByTestId("redirect").textContent).toBe("/");
+      view.unmount();
+    }
   });
 });

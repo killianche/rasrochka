@@ -9,6 +9,7 @@ import { ThemeProvider } from "@rasrochka/ui-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
+import { Linking } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -155,6 +156,24 @@ describe("экран заявки", () => {
     );
     // Дальше — «Оформили» главной кнопкой.
     expect(await screen.findByText(R.to.converted)).toBeTruthy();
+  });
+
+  it("открывает звонок и WhatsApp с номером заявки без изменения статуса", async () => {
+    const open = vi.spyOn(Linking, "openURL").mockResolvedValue(undefined);
+    try {
+      renderScreen();
+      await screen.findByText("Диван «Мадрид»");
+      const phone = formatPhoneE164(request.phone);
+      fireEvent.click(screen.getByLabelText(R.call(phone)));
+      fireEvent.click(screen.getByLabelText(R.whatsappLabel(phone)));
+      expect(open.mock.calls.map(([url]) => url)).toEqual([
+        "tel:+79281234567",
+        "https://wa.me/79281234567",
+      ]);
+      expect(api.setOrgProductRequestStatus).not.toHaveBeenCalled();
+    } finally {
+      open.mockRestore();
+    }
   });
 
   it("без права разбирать заявки — без кнопок статуса", async () => {
