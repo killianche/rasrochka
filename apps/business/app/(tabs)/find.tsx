@@ -1,11 +1,4 @@
-// «Найти» у прилавка (E2.1): договор по номеру, фамилии или последним цифрам
-// телефона — по договорам, сохранённым на телефоне (searchContracts,
-// @rasrochka/offline), поэтому ищет и без сети. Касание — «Принять» (без права
-// приёма — карточка договора; из «Принять» она открывается касанием по клиенту).
-// Вид (редизайн 10.11.2026): строки одной высоты в карточке — аватар, имя,
-// один факт («⚠ 12 дн.» или номер договора), сумма к оплате справа.
-
-import { QueryView } from "@rasrochka/app-shell";
+import { QueryView, useOnline } from "@rasrochka/app-shell";
 import { formatRub } from "@rasrochka/core";
 import { type DeviceContract, searchContracts } from "@rasrochka/offline";
 import { businessHref } from "@rasrochka/rules";
@@ -26,12 +19,12 @@ import {
   StatusText,
 } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
 import { useCan, useMe } from "@/gate";
 import { MerchantRegister } from "@/merchant-register";
-import { accountPreviewEnabled } from "@/preview-settings";
+
 import { contractsQuery, loadSaved } from "@/queries";
 import { useSeedFromDevice } from "@/saved";
 
@@ -40,23 +33,32 @@ const F = t.business.find;
 const SHOWN = 30;
 
 export default function FindScreen() {
-  return accountPreviewEnabled ? <MerchantRegister /> : <CounterScreen />;
+  const online = useOnline();
+  const canView = useCan("contracts.view");
+  const [text, setText] = useState("");
+  if (!canView) return <Redirect href="/" />;
+  return (
+    <Screen testID="merchant-register">
+      <ScreenHeader title="Рассрочки" />
+      <View style={{ gap: space.md }}>
+        <SearchField value={text} onChangeText={setText} placeholder="Имя, телефон или договор" />
+        <RegisterResults text={text} online={online} />
+      </View>
+    </Screen>
+  );
 }
 
-function CounterScreen() {
+function RegisterResults({ text, online }: { text: string; online: boolean }) {
   const me = useMe();
   const options = contractsQuery(me);
   useSeedFromDevice(options.queryKey, () => loadSaved(me).then((s) => s.contracts));
-  const query = useQuery(options);
-  const [q, setQ] = useState("");
+  const saved = useQuery(options);
+  if (online) return <MerchantRegister text={text} />;
   return (
-    <Screen testID="biz-find">
-      <ScreenHeader title={F.title} />
-      <View style={{ gap: space.lg }}>
-        <SearchField value={q} onChangeText={setQ} placeholder={F.placeholder} />
-        <QueryView query={query}>{(list) => <Results list={list} q={q} />}</QueryView>
-      </View>
-    </Screen>
+    <View style={{ gap: space.sm }}>
+      <AppText tone="mute">Без сети · сохранённые активные рассрочки</AppText>
+      <QueryView query={saved}>{(list) => <Results list={list} q={text} />}</QueryView>
+    </View>
   );
 }
 

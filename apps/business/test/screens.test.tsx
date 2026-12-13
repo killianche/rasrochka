@@ -170,9 +170,11 @@ vi.mock("@/outbox", () => ({
 
 vi.mock("@/saved", () => ({ useSeedFromDevice: () => {} }));
 
+import FindScreen from "../app/(tabs)/find";
 import TodayScreen from "../app/(tabs)/index";
 import AcceptRoute from "../app/accept/[id]";
 import ContractRoute from "../app/contract/[id]";
+import { storeTabs } from "../src/workspace-tabs";
 
 const A = t.payments.accept;
 const B = t.business.accept;
@@ -355,6 +357,31 @@ describe("«Принять»: защита на одном телефоне (E2.
   });
 });
 
+describe("Кабинет после обычного входа", () => {
+  it("открывает три вкладки и кассу из обзора", async () => {
+    await useBox([]);
+    renderScreen(<TodayScreen />, today());
+    await screen.findByText("Обзор");
+    expect(storeTabs.map((tab) => tab.title)).toEqual(["Обзор", "Рассрочки", "Ещё"]);
+    fireEvent.click(screen.getByRole("button", { name: "Касса" }));
+    expect(router.push).toHaveBeenCalledWith("/cash-day");
+  });
+
+  it("скрывает кассу, если у сотрудника нет права", async () => {
+    denied.add("cash.view");
+    await useBox([]);
+    renderScreen(<TodayScreen />, today());
+    await screen.findByText("Все сервисы");
+    expect(screen.queryByRole("button", { name: "Касса" })).toBeNull();
+  });
+
+  it("открывает реестр с фильтрами вместо прежнего поиска", async () => {
+    renderScreen(<FindScreen />, today());
+    await screen.findByText("Рассрочки");
+    expect(screen.getByText("Просрочка")).toBeTruthy();
+  });
+});
+
 describe("«Сегодня»: строка очереди", () => {
   it("просрочка — значком и днями «9 дн.» под именем, читалке — «Просрочка · 9 дней»", async () => {
     await useBox([]);
@@ -499,9 +526,9 @@ describe("«Сегодня»: блоки по реестру окон (D-115, ф
   it("порядок на экране — как в реестре (итог дня, пусто, «С кого начинать», «Ждём сегодня»)", async () => {
     // Порядок — из реестра; до переделки он был тем же (тест прогнан на старом коде).
     const MARK: Record<string, string> = {
-      hero: T.hero.label,
+      hero: "Поступило сегодня",
       empty: t.business.today.emptyTitle,
-      overdue: T.queue.title,
+      overdue: "Просроченные платежи",
       "due-today": T.dueToday,
     };
     const markers = (text: string, ids: string[]) =>
@@ -514,7 +541,7 @@ describe("«Сегодня»: блоки по реестру окон (D-115, ф
       <TodayScreen />,
       today({ dueToday: [row({ contractId: "c2", overdueKop: 0, overdueDays: 0 })] }),
     );
-    await screen.findByText(T.queue.title);
+    await screen.findByText("Просроченные платежи");
     const at = markers(full.container.textContent ?? "", ["hero", "overdue", "due-today"]);
     expect(at.every((i) => i >= 0)).toBe(true);
     expect(sorted(at)).toEqual(at);

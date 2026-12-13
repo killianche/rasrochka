@@ -1,23 +1,5 @@
-// «Сегодня» у прилавка (E2.1; редизайн 10.11.2026, макет app-today-390): сверху
-// заголовок «Сегодня 10 ноября» (дата тоном mute) и герой на материальной
-// карточке — «Принято сегодня» крупно со счётом, голубая полоса «принято / ждём»,
-// строка «Ждём ещё 67 500 ₽» и чип «6 клиентов». Ниже те же очереди «С кого
-// начинать» и «Ждём сегодня», что в кабинете (тот же ответ /v1/org/today,
-// порядок — сервер по COLLECTIONS.priority). Строка — одной высоты: аватар с
-// буквой клиента в углу (полное слово метки — в подписи для диктора), имя, один
-// факт «⚠ 40 дн.», сумма и знак действия; касание строки — «Принять» (одно
-// главное действие; без права приёма — карточка договора). Пока платёж в очереди отправки — вместо дней «ждёт
-// отправки» или «не отправлено».
-//
-// Блоки (итог дня, пусто, очереди) и их порядок — реестр окон
-// packages/rules/src/screens/business.ts, today.blocks; код — TODAY_BLOCKS.
-//
-// Движение (§2.7): блоки поднимаются ступенькой, строки — своей ступенькой
-// motion.rowStep; у «Ждём сегодня» пульсирует точка; принятая строка тает,
-// остальные плавно встают на её место. При уменьшении движения — сразу итог.
-
 import { QueryView } from "@rasrochka/app-shell";
-import { formatRub, rubAccessibilityLabel } from "@rasrochka/core";
+import { formatRub } from "@rasrochka/core";
 import type { DeviceRow, DeviceToday } from "@rasrochka/offline";
 import {
   type BlockIdOf,
@@ -37,7 +19,6 @@ import {
   AppText,
   Card,
   EmptyState,
-  HeroChip,
   Icon,
   IconBadge,
   Initials,
@@ -45,7 +26,6 @@ import {
   LinkButton,
   ListRow,
   Money,
-  MoneyHero,
   NoticePlate,
   Screen,
   ScreenHeader,
@@ -64,7 +44,7 @@ import { useLivePollMs } from "@/live";
 import { MerchantOverview } from "@/merchant-overview";
 import { useOutbox } from "@/outbox";
 import { OutboxSummary } from "@/outbox-summary";
-import { accountPreviewEnabled } from "@/preview-settings";
+
 import { loadSaved, todayQuery } from "@/queries";
 import { useSeedFromDevice } from "@/saved";
 
@@ -73,10 +53,6 @@ type TodayBlock = BlockIdOf<typeof BUSINESS_SCREENS.today>;
 const shortName = (c: DeviceRow["client"]) => `${c.firstName} ${c.lastName.slice(0, 1)}.`;
 
 export default function TodayScreen() {
-  return accountPreviewEnabled ? <MerchantOverview /> : <CounterScreen />;
-}
-
-function CounterScreen() {
   const me = useMe();
   const options = todayQuery(me);
   useSeedFromDevice(options.queryKey, () => loadSaved(me).then((s) => s.today));
@@ -85,9 +61,9 @@ function CounterScreen() {
   const skew = useSyncExternalStore(clock.subscribe, clock.skewMs, clock.skewMs);
   const minutes = Math.round(Math.abs(skew) / 60_000);
   return (
-    <Screen testID="biz-today">
+    <Screen testID="merchant-overview">
       <ScreenHeader
-        title={T.title}
+        title="Обзор"
         {...(query.data ? { titleMute: formatDayMonth(query.data.date) } : {})}
       />
       <View style={{ gap: space.md, marginTop: space.sm }}>
@@ -108,7 +84,6 @@ function CounterScreen() {
 const STAGGER_ROWS = 8;
 /** Ступенька строк в шагах Appear (motion.step): строки идут чаще блоков (motion.rowStep). */
 const ROW_STEP = motion.rowStep / motion.step;
-const B = t.business.today;
 const [e1, e2, e3, e4] = motion.ease;
 const SETTLE = LinearTransition.duration(motion.rise).easing(Easing.bezier(e1, e2, e3, e4));
 const MELT = FadeOut.duration(motion.rise / 2);
@@ -119,7 +94,7 @@ export const TODAY_BLOCKS: BlockImpls<TodayBlock, DeviceToday, ReactNode> = {
     rises: true,
     render: (data, { step }) => (
       <Appear index={step}>
-        <DayHero data={data} />
+        <MerchantOverview data={data} />
       </Appear>
     ),
   },
@@ -139,7 +114,7 @@ export const TODAY_BLOCKS: BlockImpls<TodayBlock, DeviceToday, ReactNode> = {
     render: (data, { step }) =>
       data.overdue.length > 0 ? (
         <Queue
-          title={T.queue.title}
+          title="Просроченные платежи"
           hint={T.queue.why[COLLECTIONS.priority]}
           rows={data.overdue}
           limit={COLLECTIONS.queueSize}
@@ -176,55 +151,6 @@ function Queues({ data }: { data: DeviceToday }) {
   );
 }
 
-/**
- * Главная цифра дня: «Принято сегодня» крупно со счётом на материальной
- * карточке, голубая полоса — какая часть дня уже пришла, под ней — сколько ещё
- * ждём, справа — от скольких клиентов.
- */
-function DayHero({ data }: { data: DeviceToday }) {
-  const accepted = BigInt(data.total.amountKop);
-  const queue = [...data.overdue, ...data.dueToday];
-  const waiting = queue.reduce((sum, r) => sum + BigInt(r.dueKop), 0n);
-  const waitingText = formatRub(waiting);
-  const spoken =
-    queue.length > 0
-      ? T.hero.waiting(rubAccessibilityLabel(waiting), queue.length)
-      : data.total.count > 0
-        ? T.hero.done(data.total.count)
-        : undefined;
-  return (
-    <MoneyHero
-      label={T.hero.label}
-      kop={accepted}
-      delay={motion.step}
-      {...(accepted + waiting > 0n
-        ? { progress: { paidKop: accepted, totalKop: accepted + waiting } }
-        : {})}
-      sub={
-        queue.length > 0 ? (
-          <AppText variant="small" tone="onMaterialSecondary" numeric aria-label={spoken}>
-            {`${B.heroWaiting} `}
-            <AppText variant="smallStrong" tone="onMaterial" numeric>
-              {waitingText}
-            </AppText>
-          </AppText>
-        ) : data.total.count > 0 ? (
-          <AppText variant="small" tone="onMaterialSecondary" aria-label={spoken}>
-            {B.heroNoOneLeft}
-          </AppText>
-        ) : undefined
-      }
-      subEnd={
-        queue.length > 0 ? (
-          <HeroChip label={B.heroClients(queue.length)} />
-        ) : data.total.count > 0 ? (
-          <HeroChip label={B.heroPayments(data.total.count)} />
-        ) : undefined
-      }
-    />
-  );
-}
-
 function Queue({
   title,
   hint,
@@ -254,7 +180,20 @@ function Queue({
     <View style={{ gap: space.md }}>
       <Appear index={first}>
         {/* Почему такой порядок — для диктора; глазами порядок понятен и так. */}
-        <SectionTitle title={title} count={rows.length} live={live} accessibilityHint={hint} />
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+          }}
+        >
+          <SectionTitle title={title} live={live} accessibilityHint={hint} />
+          <Money
+            kop={rows.reduce((sum, row) => sum + BigInt(overdue ? row.overdueKop : row.dueKop), 0n)}
+            variant="smallStrong"
+          />
+        </View>
       </Appear>
       <Card variant="list">
         {visible.map((r, i) => (
@@ -306,7 +245,8 @@ function Row({
   const waiting = mine.some((e) => e.status === "queued" || e.status === "sending");
   const failed = mine.find((e) => e.status === "failed");
   const name = shortName(row.client);
-  const amount = formatRub(BigInt(row.dueKop));
+  const due = BigInt(overdue ? row.overdueKop : row.dueKop);
+  const amount = formatRub(due);
   const mark = row.client.mark;
   const letter = mark?.letter as ClientLetter | undefined;
   // Пока платёж в очереди — вместо дней «ждёт отправки» / «не отправлено».
@@ -358,10 +298,10 @@ function Row({
             accessibilityLabel={T.overduePill(row.overdueDays)}
           />
         ) : overdue ? undefined : (
-          <Money kop={BigInt(row.dueKop)} variant="small" tone="mute" />
+          <Money kop={due} variant="small" tone="mute" />
         )
       }
-      {...(overdue ? { trailing: <Money kop={BigInt(row.dueKop)} variant="strong" /> } : {})}
+      {...(overdue ? { trailing: <Money kop={due} variant="strong" /> } : {})}
       trailingLabel={amount}
       {...(canAccept
         ? {

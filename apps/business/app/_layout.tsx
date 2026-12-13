@@ -45,7 +45,7 @@ export default function RootLayout() {
         .then((v) =>
           setMode(
             THEME_MODES.find((m) => m === v) ??
-              (accountPreviewEnabled && Appearance.getColorScheme() === "dark" ? "tetrad" : "nebo"),
+              (Appearance.getColorScheme() === "dark" ? "tetrad" : "nebo"),
           ),
         ),
       prefs.get("largeText").then((v) => setLargeText(v === "1")),
@@ -66,7 +66,6 @@ export default function RootLayout() {
 
 function AppStack() {
   const { mode } = useTheme();
-  if (!accountPreviewEnabled) return <ThemedStack />;
   return (
     <ThemePalette colors={mode === "tetrad" ? linearColors.dark : linearColors.light}>
       <ThemedStack />
@@ -78,7 +77,7 @@ function ThemedStack() {
   const { colors, mode } = useTheme();
   return (
     <>
-      <StatusBar style={accountPreviewEnabled && mode === "tetrad" ? "light" : "dark"} />
+      <StatusBar style={mode === "tetrad" ? "light" : "dark"} />
       {/* Касание push «Новая заявка» — экран заявки (D-131). */}
       <PushOpen />
       <Stack

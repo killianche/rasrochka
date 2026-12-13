@@ -47,6 +47,7 @@ export default function MoreScreen() {
   const { mode, setMode } = useTheme();
   const canHandleRequests = useCan("requests.handle");
   const canDigest = useCan("today.digest");
+  const canViewCash = useCan("cash.view");
   const canViewClients = useCan("clients.view");
   const [leaving, setLeaving] = useState(false);
   const waiting = entries.filter((e) => e.status === "queued" || e.status === "sending");
@@ -93,6 +94,17 @@ export default function MoreScreen() {
             {`${M.pendingBlocks(waiting.length)} · ${formatRub(BigInt(waiting.reduce((s, e) => s + e.amountKop, 0)))}`}
           </AppText>
         ) : null}
+        {canViewCash && (
+          <Card variant="list">
+            <ListRow
+              title="Касса"
+              leading={<IconTile icon={icons.Wallet} />}
+              leadingWidth={size.avatar}
+              action={<Icon icon={icons.ChevronRight} tone="mute" size={size.iconMedium} />}
+              onPress={() => router.push("/cash-day")}
+            />
+          </Card>
+        )}
         {canViewClients ? (
           <Card variant="list">
             <ListRow
@@ -111,8 +123,8 @@ export default function MoreScreen() {
           <SegmentedControl<ThemeMode>
             label={M.theme}
             items={[
-              { value: "nebo", label: accountPreviewEnabled ? "Светлая" : t.states.theme.nebo },
-              { value: "tetrad", label: accountPreviewEnabled ? "Тёмная" : t.states.theme.tetrad },
+              { value: "nebo", label: "Светлая" },
+              { value: "tetrad", label: "Тёмная" },
             ]}
             value={mode}
             onChange={(v) => {

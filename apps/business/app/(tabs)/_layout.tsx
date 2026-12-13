@@ -1,6 +1,4 @@
-// Вкладки приложения магазина (E0.7): «Сегодня», «Найти», «Касса», «Ещё» —
-// порядок и кому какие — карта окон (BUSINESS_TABS, packages/rules/src/screens). Телефон —
-// родные вкладки iOS и Android (NativeTabs); веб-версия демо — _layout.web.tsx.
+// Нативные вкладки магазина. Доступ к кассе — из обзора и «Ещё».
 import { canOrg } from "@rasrochka/rules";
 import { NativeTabs } from "expo-router/unstable-native-tabs";
 import { BusinessGate, useMe } from "@/gate";

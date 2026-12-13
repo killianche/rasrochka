@@ -18,6 +18,7 @@ import {
   ScreenHeader,
 } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
+import { Redirect } from "expo-router";
 import { View } from "react-native";
 import { useMe } from "@/gate";
 import { useLivePollMs } from "@/live";
@@ -27,7 +28,7 @@ import { cashQuery } from "@/queries";
 const K = t.cash;
 
 export default function CashScreen() {
-  return <CashContent />;
+  return <Redirect href="/cash-day" />;
 }
 
 export function CashContent({ onBack }: { onBack?: () => void }) {
