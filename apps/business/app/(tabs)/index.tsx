@@ -17,7 +17,6 @@ import { motion, size, space } from "@rasrochka/tokens";
 import {
   Appear,
   AppText,
-  Card,
   EmptyState,
   Icon,
   Initials,
@@ -27,8 +26,7 @@ import {
   Money,
   NoticePlate,
   Screen,
-  SectionTitle,
-  StatusText,
+  ThemePalette,
   useTheme,
 } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
@@ -39,7 +37,7 @@ import Animated, { Easing, FadeOut, LinearTransition } from "react-native-reanim
 import { clock } from "@/device";
 import { useCan, useMe } from "@/gate";
 import { useLivePollMs } from "@/live";
-import { MerchantOverview } from "@/merchant-overview";
+import { MerchantOverview, useOverviewPalette } from "@/merchant-overview";
 import { useOutbox } from "@/outbox";
 import { OutboxSummary } from "@/outbox-summary";
 
@@ -52,7 +50,7 @@ const shortName = (c: DeviceRow["client"]) => `${c.firstName} ${c.lastName.slice
 
 export default function TodayScreen() {
   const me = useMe();
-  const router = useRouter();
+  const palette = useOverviewPalette();
   const options = todayQuery(me);
   useSeedFromDevice(options.queryKey, () => loadSaved(me).then((s) => s.today));
   // Поток событий подключён — опрос редкий; нет — раз в минуту.
@@ -60,40 +58,48 @@ export default function TodayScreen() {
   const skew = useSyncExternalStore(clock.subscribe, clock.skewMs, clock.skewMs);
   const minutes = Math.round(Math.abs(skew) / 60_000);
   return (
-    <Screen testID="merchant-overview">
-      <View
-        style={{
-          flexDirection: "row",
-          alignItems: "baseline",
-          justifyContent: "space-between",
-          flexWrap: "wrap",
-          gap: space.xs,
-        }}
-      >
-        <AppText variant="title" role="heading">
-          Обзор
-        </AppText>
-        {query.data ? (
-          <AppText variant="small" tone="mute">
-            {new Intl.DateTimeFormat("ru-RU", { weekday: "short", timeZone: "UTC" })
-              .format(new Date(query.data.date))
-              .replace(/^./, (v) => v.toUpperCase())}
-            , {formatDayMonth(query.data.date)}
+    <ThemePalette colors={palette}>
+      <Screen testID="merchant-overview" contentStyle={{ paddingHorizontal: 18 }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            flexWrap: "wrap",
+            gap: space.xs,
+          }}
+        >
+          <AppText
+            variant="title"
+            role="heading"
+            style={{ fontSize: 31, lineHeight: 38, letterSpacing: -1 }}
+          >
+            Обзор
           </AppText>
-        ) : null}
-      </View>
-      <View style={{ gap: space.md, marginTop: space.sm }}>
-        {clockSkewTooBig(skew) ? (
-          <NoticePlate
-            tone="danger"
-            title={skew < 0 ? t.business.clock.ahead(minutes) : t.business.clock.behind(minutes)}
-          />
-        ) : null}
-        <OutboxSummary />
-        <QueryView query={query}>{(data) => <Queues data={data} />}</QueryView>
-      </View>
-      <LinkButton title="Все сервисы" onPress={() => router.navigate(businessHref("more"))} />
-    </Screen>
+          {query.data ? (
+            <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
+              <Icon icon={icons.CalendarDays} color={palette.mute} size={16} />
+              <AppText variant="small" tone="mute">
+                {new Intl.DateTimeFormat("ru-RU", { weekday: "short", timeZone: "UTC" })
+                  .format(new Date(query.data.date))
+                  .replace(/^./, (v) => v.toUpperCase())}
+                , {formatDayMonth(query.data.date)}
+              </AppText>
+            </View>
+          ) : null}
+        </View>
+        <View style={{ gap: space.md, marginTop: space.sm }}>
+          {clockSkewTooBig(skew) ? (
+            <NoticePlate
+              tone="danger"
+              title={skew < 0 ? t.business.clock.ahead(minutes) : t.business.clock.behind(minutes)}
+            />
+          ) : null}
+          <OutboxSummary />
+          <QueryView query={query}>{(data) => <Queues data={data} />}</QueryView>
+        </View>
+      </Screen>
+    </ThemePalette>
   );
 }
 
@@ -131,7 +137,7 @@ export const TODAY_BLOCKS: BlockImpls<TodayBlock, DeviceToday, ReactNode> = {
     render: (data, { step }) =>
       data.overdue.length > 0 ? (
         <Queue
-          title="Просроченные платежи"
+          separate={data.dueToday.length > 0}
           hint={T.queue.why[COLLECTIONS.priority]}
           rows={data.overdue}
           limit={COLLECTIONS.queueSize}
@@ -145,7 +151,7 @@ export const TODAY_BLOCKS: BlockImpls<TodayBlock, DeviceToday, ReactNode> = {
     render: (data, { step }) =>
       data.dueToday.length > 0 ? (
         <Queue
-          title={T.dueToday}
+          separate={false}
           rows={data.dueToday}
           limit={LISTS.previewRows}
           overdue={false}
@@ -156,76 +162,67 @@ export const TODAY_BLOCKS: BlockImpls<TodayBlock, DeviceToday, ReactNode> = {
 };
 
 function Queues({ data }: { data: DeviceToday }) {
+  const { colors } = useTheme();
+  const [hero, ...payments] = renderBlocks(
+    BUSINESS_SCREENS.today.blocks,
+    TODAY_BLOCKS,
+    data,
+    (id, node: ReactNode) => <Fragment key={id}>{node}</Fragment>,
+  );
   return (
-    <View style={{ gap: space.lg }}>
-      {renderBlocks(BUSINESS_SCREENS.today.blocks, TODAY_BLOCKS, data, (id, node: ReactNode) => (
-        <Fragment key={id}>{node}</Fragment>
-      ))}
+    <View>
+      {hero}
+      <View
+        style={{
+          backgroundColor: colors.surface,
+          borderRadius: 20,
+          paddingHorizontal: 15,
+          overflow: "hidden",
+        }}
+      >
+        {payments}
+      </View>
     </View>
   );
 }
 
 function Queue({
-  title,
+  separate,
   hint,
   rows,
   limit,
   overdue,
-  live = false,
   first,
 }: {
-  title: string;
+  separate: boolean;
   hint?: string;
   rows: readonly DeviceRow[];
   limit: number;
   overdue: boolean;
-  /** «Живой» раздел — пульсирующая точка у заголовка. */
-  live?: boolean;
-  /** Номер блока на экране — с него начинается ступенька строк. */
   first: number;
 }) {
   const { reduceMotion } = useTheme();
   const [open, setOpen] = useState(false);
   const visible = open ? rows : rows.slice(0, limit);
   return (
-    <View style={{ gap: space.md }}>
-      <Appear index={first}>
-        {/* Почему такой порядок — для диктора; глазами порядок понятен и так. */}
-        <View
-          style={{
-            flexDirection: "row",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexWrap: "wrap",
-          }}
+    <View>
+      {visible.map((r, i) => (
+        <Animated.View
+          key={r.contractId}
+          layout={reduceMotion ? undefined : SETTLE}
+          exiting={reduceMotion ? undefined : MELT}
         >
-          <SectionTitle title={title} live={live} accessibilityHint={hint} />
-          <Money
-            kop={rows.reduce((sum, row) => sum + BigInt(overdue ? row.overdueKop : row.dueKop), 0n)}
-            variant="smallStrong"
-          />
-        </View>
-      </Appear>
-      <Card variant="list">
-        {visible.map((r, i) => (
-          <Animated.View
-            key={r.contractId}
-            layout={reduceMotion ? undefined : SETTLE}
-            exiting={reduceMotion ? undefined : MELT}
+          {/* Строки, раскрытые «Показать все», поднимаются своей ступенькой с нуля. */}
+          <Appear
+            index={
+              i < limit ? first + 1 + Math.min(i, STAGGER_ROWS) * ROW_STEP : (i - limit) * ROW_STEP
+            }
           >
-            {/* Строки, раскрытые «Показать все», поднимаются своей ступенькой с нуля. */}
-            <Appear
-              index={
-                i < limit
-                  ? first + 1 + Math.min(i, STAGGER_ROWS) * ROW_STEP
-                  : (i - limit) * ROW_STEP
-              }
-            >
-              <Row row={r} overdue={overdue} separator={i > 0} />
-            </Appear>
-          </Animated.View>
-        ))}
-      </Card>
+            <Row row={r} overdue={overdue} separator={i > 0 || separate} hint={hint} />
+          </Appear>
+        </Animated.View>
+      ))}
+
       {rows.length > limit ? (
         <LinkButton
           title={open ? t.common.collapse : t.common.showAll(rows.length)}
@@ -241,13 +238,15 @@ function Row({
   row,
   overdue,
   separator,
+  hint,
 }: {
   row: DeviceRow;
   overdue: boolean;
   separator: boolean;
-  /** Залитая «Принять» — у одной строки на экране. */
+  hint: string | undefined;
 }) {
   const router = useRouter();
+  const { colors } = useTheme();
   const canAccept = useCan("payments.accept");
   const { entries } = useOutbox();
   const mine = entries.filter((e) => e.contractId === row.contractId);
@@ -267,14 +266,11 @@ function Row({
       : overdue
         ? T.overduePill(row.overdueDays)
         : null;
-  // Подпись собрана целиком: метка словом (на экране — буква в углу аватара),
-  // дни и номер договора — для диктора; номер глазами не нужен, он есть на
-  // экране приёма.
   const spoken = [
     name,
     letter ? t.clientMark.short[letter] : null,
     mark?.stop ? t.clientMark.stop.spoken : null,
-    status,
+    status ?? "Сегодня",
     row.number,
     amount,
   ]
@@ -301,29 +297,35 @@ function Row({
         failed || waiting ? (
           <RowStatus failed={failed} />
         ) : days ? (
-          // Просрочка — значком и днями, как в макете: «⚠ 40 дн.»; читалке — полностью.
-          <StatusText
-            kind="installment"
-            status="overdue"
-            label={T.overdueShort(row.overdueDays)}
+          <AppText
+            testID="status-overdue"
             accessibilityLabel={T.overduePill(row.overdueDays)}
-          />
+            variant="small"
+            tone="dangerInk"
+          >
+            Просрочка {T.overdueDays(row.overdueDays)}
+          </AppText>
         ) : overdue ? undefined : (
           <AppText variant="small" tone="mute">
-            {row.number}
+            Сегодня · {row.number}
           </AppText>
         )
       }
-      trailing={<Money kop={due} variant="strong" />}
+      trailing={
+        <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+          <Money kop={due} variant="strong" tone={overdue ? "dangerInk" : "ink"} />
+          <Icon icon={icons.ChevronRight} color={colors.mute} size={16} />
+        </View>
+      }
       trailingLabel={amount}
       {...(canAccept
         ? {
             onPress: () => router.push(businessHref("accept", { id: row.contractId })),
-            accessibilityHint: T.acceptLabel(name, amount),
+            accessibilityHint: [T.acceptLabel(name, amount), hint].filter(Boolean).join(". "),
           }
         : {
             onPress: () => router.push(businessHref("contract", { id: row.contractId })),
-            accessibilityHint: t.business.contract.openHint,
+            accessibilityHint: [t.business.contract.openHint, hint].filter(Boolean).join(". "),
           })}
     />
   );

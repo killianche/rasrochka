@@ -137,7 +137,13 @@ const me = {
   orgs: [{ id: ORG, name: "Электроника Назрань", role: "owner" }],
 };
 
-const router = { setParams: vi.fn(), push: vi.fn(), back: vi.fn(), replace: vi.fn() };
+const router = {
+  navigate: vi.fn(),
+  setParams: vi.fn(),
+  push: vi.fn(),
+  back: vi.fn(),
+  replace: vi.fn(),
+};
 let params: Record<string, string> = {};
 vi.mock("expo-router", () => ({
   useRouter: () => router,
@@ -553,11 +559,31 @@ describe("Кабинет после обычного входа", () => {
 });
 
 describe("«Сегодня»: строка очереди", () => {
-  it("просрочка — значком и днями «9 дн.» под именем, читалке — «Просрочка · 9 дней»", async () => {
+  it("обзор показывает выполнение плана и открывает оформление, подписи и все сервисы", async () => {
+    await useBox([]);
+    renderScreen(
+      <TodayScreen />,
+      today({
+        total: { amountKop: 11430300, count: 4 },
+        dueToday: [row({ contractId: "c2", dueKop: 2020000, overdueKop: 0, overdueDays: 0 })],
+      }),
+    );
+    await screen.findByText("Выполнено 85%");
+    fireEvent.click(screen.getByText("Новая рассрочка"));
+    expect(router.push).toHaveBeenCalledWith("/calculator?mode=new");
+    fireEvent.click(await screen.findByText("На подписи у клиента"));
+    expect(router.navigate).toHaveBeenCalledWith({
+      pathname: "/find",
+      params: { status: "awaiting_signature" },
+    });
+    fireEvent.click(screen.getByText("Все сервисы"));
+    expect(router.navigate).toHaveBeenCalledWith("/more");
+  });
+  it("просрочка — полным сроком под именем, читалке — «Просрочка · 9 дней»", async () => {
     await useBox([]);
     renderScreen(<TodayScreen />, today());
     const pill = await screen.findByTestId("status-overdue");
-    expect(pill.textContent).toBe(t.today.overdueShort(9));
+    expect(pill.textContent).toBe("Просрочка 9 дней");
     expect(pill.getAttribute("aria-label")).toBe(t.today.overduePill(9));
   });
 
@@ -711,7 +737,6 @@ describe("Договор у прилавка: всё на экране «При�
 });
 
 describe("«Сегодня»: блоки по реестру окон (D-115, фаза 2)", () => {
-  const T = t.today;
   it("код блоков — ровно блоки окна в реестре", async () => {
     const { TODAY_BLOCKS } = await import("../app/(tabs)/index");
     expect(Object.keys(TODAY_BLOCKS).sort()).toEqual(
@@ -719,13 +744,12 @@ describe("«Сегодня»: блоки по реестру окон (D-115, ф
     );
   });
 
-  it("порядок на экране — как в реестре (итог дня, пусто, «С кого начинать», «Ждём сегодня»)", async () => {
-    // Порядок — из реестра; до переделки он был тем же (тест прогнан на старом коде).
+  it("порядок на экране — как в реестре (итог дня, пусто, сегодня, просрочка)", async () => {
     const MARK: Record<string, string> = {
       hero: "Поступило сегодня",
       empty: t.business.today.emptyTitle,
-      overdue: "Просроченные платежи",
-      "due-today": T.dueToday,
+      overdue: "Просрочка 9 дней",
+      "due-today": "Сегодня · А-000004",
     };
     const markers = (text: string, ids: string[]) =>
       blockIds(BUSINESS_SCREENS.today.blocks)
@@ -737,7 +761,7 @@ describe("«Сегодня»: блоки по реестру окон (D-115, ф
       <TodayScreen />,
       today({ dueToday: [row({ contractId: "c2", overdueKop: 0, overdueDays: 0 })] }),
     );
-    await screen.findByText("Просроченные платежи");
+    await screen.findByText("Просрочка 9 дней");
     const at = markers(full.container.textContent ?? "", ["hero", "overdue", "due-today"]);
     expect(at.every((i) => i >= 0)).toBe(true);
     expect(sorted(at)).toEqual(at);

@@ -1,8 +1,8 @@
 import { listContracts, listOrgProductRequests, unwrap } from "@rasrochka/api-client";
 import { formatRub } from "@rasrochka/core";
 import type { DeviceToday } from "@rasrochka/offline";
-import { space } from "@rasrochka/tokens";
-import { AppText, Card, Icon, icons, ListRow, Money, useTheme } from "@rasrochka/ui-native";
+import { businessHref } from "@rasrochka/rules";
+import { AppText, Icon, icons, Money, useTheme } from "@rasrochka/ui-native";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { Pressable, View } from "react-native";
@@ -10,6 +10,32 @@ import { SvgXml } from "react-native-svg";
 import { useCan, useMe } from "./gate";
 import artwork from "./linear-services.json";
 import { keys } from "./queries";
+
+export function useOverviewPalette() {
+  const { colors, mode } = useTheme();
+  return {
+    ...colors,
+    ...(mode === "tetrad"
+      ? {
+          canvas: "#100f19",
+          surface: "#1c1b28",
+          ink: "#f4f6fa",
+          mute: "#aeb7c6",
+          action: "#c1b7ff",
+          hairline: "#2c323e",
+          dangerInk: "#ff929d",
+        }
+      : {
+          canvas: "#f5f4fb",
+          surface: "#ffffff",
+          ink: "#141c29",
+          mute: "#5d687a",
+          action: "#5039b7",
+          hairline: "#e2e6ed",
+          dangerInk: "#bf1832",
+        }),
+  };
+}
 
 function Shortcut({
   title,
@@ -36,35 +62,49 @@ function Shortcut({
       accessibilityLabel={title}
       accessibilityValue={count ? { text: String(count) } : {}}
       onPress={onPress}
-      style={{ flex: 1, minWidth: 72, alignItems: "center", gap: 7 }}
+      style={{
+        flex: 1,
+        minWidth: 82,
+        alignItems: "center",
+        gap: 4,
+        backgroundColor: colors.surface,
+        borderRadius: 16,
+        paddingVertical: 10,
+        minHeight: 78,
+      }}
     >
       <View
         style={{
-          width: 56,
-          height: 52,
-          borderRadius: 15,
+          width: 39,
+          height: 36,
+          borderRadius: 11,
           alignItems: "center",
           justifyContent: "center",
           backgroundColor: paint.tile,
         }}
       >
         <SvgXml
-          width={33}
-          height={33}
+          width={25}
+          height={25}
           xml={`<svg viewBox="0 0 24 24" fill="none" stroke="none">${drawing}</svg>`}
         />
         {count ? (
           <View
             style={{
               position: "absolute",
-              right: -3,
+              right: -4,
               top: -4,
               borderRadius: 12,
               paddingHorizontal: 5,
-              backgroundColor: colors.brand,
+              backgroundColor: colors.ink,
+              borderWidth: 2,
+              borderColor: colors.surface,
             }}
           >
-            <AppText variant="smallStrong" style={{ color: colors.onBrand }}>
+            <AppText
+              variant="smallStrong"
+              style={{ color: colors.surface, fontSize: 12, lineHeight: 18 }}
+            >
               {count}
             </AppText>
           </View>
@@ -111,96 +151,162 @@ export function MerchantOverview({ data }: { data: DeviceToday }) {
       ? Number((received * 100n + (received + waiting) / 2n) / (received + waiting))
       : 0;
   return (
-    <View style={{ gap: space.md }}>
-      {Boolean(signatures.data) && (
-        <Card
-          variant="list"
-          style={{
-            borderRadius: 14,
-            borderWidth: 1,
-            borderColor: colors.hairline,
-            shadowOpacity: 0,
-            paddingVertical: 0,
-          }}
-        >
-          <ListRow
-            title="Ждут подписи клиента"
-            leading={
-              <View style={{ backgroundColor: colors.warningSoft, padding: 6, borderRadius: 9 }}>
-                <Icon icon={icons.FilePen} color={colors.warningInk} size={18} />
-              </View>
-            }
-            leadingWidth={30}
-            action={<Icon icon={icons.ChevronRight} color={colors.mute} size={16} />}
-            trailing={String(signatures.data)}
-            onPress={() =>
-              router.navigate({
-                pathname: "/find",
-                params: { status: "awaiting_signature" },
-              })
-            }
-          />
-        </Card>
-      )}
-      <Card
-        style={{
-          gap: space.xs,
-          borderRadius: 14,
-          borderWidth: 1,
-          borderColor: colors.hairline,
-          shadowOpacity: 0,
-          padding: space.md,
-        }}
-      >
-        <AppText variant="smallStrong">Поступило сегодня</AppText>
+    <View style={{ gap: 10 }}>
+      <View style={{ alignItems: "center", paddingTop: 6, gap: 4, paddingBottom: 8 }}>
+        <AppText variant="small" tone="mute">
+          Поступило сегодня
+        </AppText>
         <Money
           kop={received}
           variant="strong"
-          style={{ fontSize: 36, lineHeight: 44 }}
+          style={{ fontSize: 42, lineHeight: 51, letterSpacing: -1.4, maxWidth: "100%" }}
           adjustsFontSizeToFit
           numberOfLines={1}
         />
-        <View style={{ height: 4, borderRadius: 2, backgroundColor: colors.surface2 }}>
-          <View
-            style={{
-              width: `${percent}%`,
-              height: 4,
-              borderRadius: 2,
-              backgroundColor: colors.good,
-            }}
-          />
+        <View
+          accessibilityRole="progressbar"
+          accessibilityLabel="Выполнение плана"
+          accessibilityValue={{ min: 0, max: 100, now: percent }}
+          style={{
+            alignSelf: "stretch",
+            flexDirection: "row",
+            gap: 3,
+            marginTop: 11,
+            marginBottom: 5,
+            overflow: "hidden",
+            borderRadius: 4,
+          }}
+        >
+          {Array.from({ length: 20 }, (_, i) => i * 5).map((start) => (
+            <View key={start} style={{ flex: 1, height: 10, backgroundColor: colors.hairline }}>
+              <View
+                style={{
+                  height: 10,
+                  backgroundColor: colors.action,
+                  width: `${Math.max(0, Math.min(100, (percent - start) * 20))}%`,
+                }}
+              />
+            </View>
+          ))}
         </View>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", flexWrap: "wrap" }}>
+        <View
+          style={{
+            alignSelf: "stretch",
+            flexDirection: "row",
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            columnGap: 6,
+          }}
+        >
           <AppText variant="small" tone="mute">
-            План на день · {formatRub(received + waiting)}
+            План · {formatRub(received + waiting)}
           </AppText>
-          <AppText variant="smallStrong">{percent}%</AppText>
+          <AppText variant="smallStrong" tone="action">
+            Выполнено {percent}%
+          </AppText>
         </View>
-      </Card>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
-        {canQuote && (
-          <Shortcut
-            title="Калькулятор"
-            icon="calculator"
-            onPress={() => router.push("/calculator")}
+      </View>
+      {canQuote && canCreate && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Новая рассрочка"
+          onPress={() => router.push("/calculator?mode=new")}
+          style={({ pressed }) => ({
+            backgroundColor: pressed ? "#4431a9" : "#5742c9",
+            borderRadius: 17,
+            minHeight: 61,
+            paddingHorizontal: 20,
+            paddingVertical: 10,
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 14,
+          })}
+        >
+          <SvgXml
+            width={26}
+            height={26}
+            xml={`<svg viewBox="0 0 24 24" fill="none">${artwork.create.svg}</svg>`}
           />
-        )}
-        {canQuote && canCreate && (
-          <Shortcut
-            title="Новая рассрочка"
-            icon="create"
-            onPress={() => router.push("/calculator?mode=new")}
+          <AppText variant="bodyStrong" style={{ color: "#fff", flex: 1, fontSize: 17 }}>
+            Новая рассрочка
+          </AppText>
+          <SvgXml
+            width={20}
+            height={20}
+            xml='<svg viewBox="0 0 20 20"><path d="M3 10h14m-6-6 6 6-6 6" fill="none" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
           />
-        )}
-        {canRequests && (
-          <Shortcut
-            title="Заявки"
-            icon="requests"
-            count={requests.data ?? 0}
-            onPress={() => router.push("/requests")}
-          />
-        )}
-        {canCash && <Shortcut title="Касса" icon="cash" onPress={() => router.push("/cash-day")} />}
+        </Pressable>
+      )}
+      {(canQuote || canRequests || canCash) && (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+          {canQuote && (
+            <Shortcut
+              title="Калькулятор"
+              icon="calculator"
+              onPress={() => router.push("/calculator")}
+            />
+          )}
+          {canRequests && (
+            <Shortcut
+              title="Заявки"
+              icon="requests"
+              count={requests.data ?? 0}
+              onPress={() => router.push("/requests")}
+            />
+          )}
+          {canCash && (
+            <Shortcut title="Касса" icon="cash" onPress={() => router.push("/cash-day")} />
+          )}
+        </View>
+      )}
+      {canContracts && Boolean(signatures.data) && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() =>
+            router.navigate({ pathname: "/find", params: { status: "awaiting_signature" } })
+          }
+          style={({ pressed }) => ({
+            flexDirection: "row",
+            alignItems: "center",
+            gap: 10,
+            minHeight: 56,
+            paddingVertical: 10,
+            paddingHorizontal: 14,
+            backgroundColor: pressed ? colors.surfacePressed : colors.surface,
+            borderRadius: 16,
+          })}
+        >
+          <View style={{ backgroundColor: colors.warningSoft, padding: 8, borderRadius: 10 }}>
+            <Icon icon={icons.FilePen} color={colors.warningInk} size={18} />
+          </View>
+          <AppText variant="smallStrong" style={{ flex: 1, fontSize: 14 }}>
+            На подписи у клиента
+          </AppText>
+          <AppText variant="smallStrong">{signatures.data}</AppText>
+          <Icon icon={icons.ChevronRight} color={colors.mute} size={16} />
+        </Pressable>
+      )}
+      <View
+        style={{
+          flexDirection: "row",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+        }}
+      >
+        <AppText role="heading" variant="bodyStrong" style={{ fontSize: 20, lineHeight: 26 }}>
+          Платежи
+        </AppText>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.navigate(businessHref("more"))}
+          style={{ minHeight: 46, flexDirection: "row", alignItems: "center", gap: 2 }}
+        >
+          <AppText variant="smallStrong" tone="action">
+            Все сервисы
+          </AppText>
+          <Icon icon={icons.ChevronRight} size={14} color={colors.action} />
+        </Pressable>
       </View>
     </View>
   );
